@@ -1,59 +1,55 @@
-# Maquirent — propuesta visual
+# Maquirent y Llantra
 
-Mockup navegable en Next.js y TypeScript para revisar y aprobar la nueva identidad del sitio de Maquirent Guatemala. Esta fase incluye las vistas públicas, el login visual y el panel de contenidos con almacenamiento local. No tiene conexión a Supabase, autenticación real ni envío de formularios.
+Sitio público y panel privado en Next.js 16, TypeScript y Supabase. Incluye inicio, nosotros, productos de maquinaria y camiones, servicios, contacto y una página propia para la venta de llantas Llantra. El panel permite editar portada, datos de contacto, logo, redes, ubicaciones, catálogo, especificaciones y precios de llantas, además de atender consultas recibidas.
 
-## Abrir el proyecto
+## Preparación
 
 ```bash
 npm install
-npm run dev
+cp .env.example .env.local
 ```
 
-Abre http://127.0.0.1:3000. Para revisar el panel no hacen falta credenciales: en `/login`, selecciona **Entrar al panel de demostración**.
+Completa `.env.local` con las claves del proyecto Supabase correspondiente. `NEXT_PUBLIC_APP_ENV=DEV` selecciona únicamente las variables `*_DEV_*`; `PROD` selecciona únicamente las `*_PROD_*`. El código impide ejecutar PROD en `next dev` y usar DEV en un despliegue Vercel de producción. El proyecto de desarrollo preconfigurado localmente es `clgwcqnkapiynfpjgbsd`. Los IDs `gholwtklihaphoevosyb` y `jeyjblxfqqlypxiaznad` del ejemplo compartido no se asumieron como reemplazos. Copia las URI y claves desde el proyecto que realmente vayas a usar. No subas `.env.local` ni pegues sus valores en chats.
+
+La estructura exacta está en [.env.example](.env.example). Para aplicar la base de datos, la URI se obtiene en **Supabase → Connect → URI → Session pooler** y se guarda en `DATABASE_DEV_URL` o `DATABASE_PROD_URL` según el ambiente. Si la contraseña tiene símbolos especiales, copia la URI tal como la entrega Supabase.
 
 ```bash
+npm run db:migrate
+npm run db:seed
+```
+
+Estos dos comandos operan solo en DEV. `db:seed` conserva cualquier contenido existente y crea el documento inicial únicamente si falta. La migración crea las tablas, funciones, políticas y bucket `maquirent-media`. Los scripts verifican que la URI de PostgreSQL corresponda al proyecto Supabase activo. Para PROD se exige el argumento explícito `--prod` y `NEXT_PUBLIC_APP_ENV=PROD`, por ejemplo `npm run db:migrate -- --prod`; aplica primero y verifica en DEV.
+
+Crea el primer usuario administrador de DEV y autorízalo en el panel:
+
+```bash
+npm run admin:bootstrap -- --email correo@empresa.com
+```
+
+Si la cuenta no existe, el comando genera una contraseña inicial y la guarda únicamente en `.env.local` como `MAQUIRENT_DEV_ADMIN_INITIAL_PASSWORD`. Si ya existe, conserva su contraseña. El acceso de DEV preparado para este proyecto usa `diederich.josue.emidio@gmail.com`. También puedes autorizar otra cuenta de Supabase Auth ya existente:
+
+```bash
+npm run admin:grant -- --email correo@empresa.com
+```
+
+`admin:grant` no crea contraseñas ni envía mensajes. Solo autoriza una cuenta que ya existe en Supabase Auth. Para PROD agrega `--prod` con el ambiente activo PROD.
+
+### Acceso con Google
+
+La página `/login` ofrece Google además del acceso por correo y contraseña. El callback `/api/auth/callback` intercambia el código OAuth por una sesión y comprueba el rol de administrador antes de entrar al panel. Para activarlo, crea un cliente OAuth **Aplicación web** en Google Auth Platform para cada proyecto o un cliente que incluya ambos callbacks. Registra `https://<REF_DEV>.supabase.co/auth/v1/callback` y `https://<REF_PROD>.supabase.co/auth/v1/callback` como URI de redirección autorizadas en Google. Configura su ID y secreto en **Supabase → Authentication → Sign In / Providers → Google** en cada proyecto. En **URL Configuration** de Supabase agrega `http://localhost:3000/api/auth/callback`, `http://127.0.0.1:3000/api/auth/callback` y, si usas ese puerto, `http://127.0.0.1:3001/api/auth/callback` en DEV; en PROD agrega la URL de producción con `/api/auth/callback`. Mientras Google esté deshabilitado en el proyecto activo, la aplicación devuelve un mensaje claro en `/login`. Las credenciales OAuth se guardan en Supabase, no en `.env.local`.
+
+## Desarrollo y comprobación
+
+```bash
+npm run dev
 npm run typecheck
 npm run build
 ```
 
-## Vistas
+Abre `http://127.0.0.1:3000`. El panel está en `/login`; `/dashboard` requiere una cuenta autorizada. La página de llantas está en `/llantas`. Las imágenes se suben a Supabase Storage (JPG, PNG o WebP, hasta 5 MB). El formulario de contacto guarda solicitudes en Supabase y el panel las muestra en `/dashboard/consultas`. Los cambios editoriales se guardan con control de revisión para evitar sobreescrituras entre administradores.
 
-| Ruta                            | Contenido                                                                                                                                      |
-| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/` y `/home`                   | Inicio: fotografía principal, categorías, servicios, nosotros, proceso y contacto                                                              |
-| `/nosotros`                     | Presentación de la empresa y flota                                                                                                             |
-| `/productos`                    | Catálogo con búsqueda, filtros y detalle de equipo                                                                                             |
-| `/productos/maquinaria-pesada`  | Maquinaria pesada                                                                                                                              |
-| `/productos/camiones-de-volteo` | Camiones de volteo                                                                                                                             |
-| `/productos/llantas-de-trabajo` | Apartado de llantas, pendiente de productos reales                                                                                             |
-| `/servicios`                    | Maquinaria en renta, traslado de maquinaria y traslado de materiales                                                                           |
-| `/contacto`                     | Datos de contacto, redes, ubicaciones y formulario visual                                                                                      |
-| `/login`                        | Propuesta del acceso de la empresa                                                                                                             |
-| `/dashboard`                    | Resumen y accesos rápidos                                                                                                                      |
-| `/dashboard/inicio`             | Edición de textos y fotografía del banner principal                                                                                            |
-| `/dashboard/contacto`           | Teléfono, WhatsApp, correo, horarios, logo, enlaces sociales y ubicaciones                                                                     |
-| `/dashboard/catalogo`           | Crear, editar, ocultar o eliminar productos; cambiar su categoría y fotografías; editar las portadas, nombres y descripciones de los apartados |
+## Alcance de la publicación
 
-## Funcionamiento de la demostración
+El proyecto conserva la identidad Maquirent y usa el logo y los recursos Llantra proporcionados. La ficha inicial AULICE AW002 incluye la medida 11R22.5 y las especificaciones de la imagen compartida; los precios Q1,426, Q1,399 y Q1,345 son referencias por cantidad con IVA incluido y deben verificarse con Llantra antes de promocionarlos. La vista de estudio de la llanta es ilustrativa y es la única imagen seleccionable en la portada de Llantra. La pieza comercial original sigue disponible debajo de la ficha técnica para consultar los datos de la oferta.
 
-- Los cambios se guardan en `localStorage`, clave `maquirent-mockup-v1`, solo en el navegador que los realiza. Se actualizan también en otras pestañas del mismo origen.
-- Los archivos subidos se leen localmente: no se cargan a un servidor. Límite por imagen: 1.5 MB (JPG, PNG o WebP). La capacidad total depende del navegador; se informa cuando no es posible guardar.
-- El botón **Restaurar mockup** del panel devuelve los textos, productos e imágenes originales de la propuesta.
-- El formulario público valida los campos y muestra una confirmación visual; no almacena consultas ni envía correos o mensajes.
-- Los enlaces de WhatsApp abren una conversación con texto preparado. La persona decide si lo envía.
-- El login no comprueba credenciales. El acceso de demostración al panel es intencionalmente abierto; no debe utilizarse como control de acceso de producción.
-- Se conservó el archivo `.env` existente, se excluyó de Git y no se consumen sus claves desde este prototipo.
-
-## Identidad y contenido
-
-El logo y las fotografías iniciales proceden del [repositorio anterior suministrado](https://github.com/DiederichSolis/MAQUIRENT). Se conservaron los colores `#FFBF00` y `#EF9B0F`, acompañados de carbón, blanco y grises neutros. Las fotografías se optimizaron para la web. Las tipografías se sirven localmente.
-
-Los textos comerciales son una propuesta para aprobación. Los datos de contacto se tomaron del sitio/repo anterior; conviene confirmar su vigencia antes de publicar. No se inventaron precios, disponibilidad, especificaciones, testimonios, cifras de clientes ni marcas representadas. La imagen de llanta es una referencia externa rotulada como tal; el catálogo de esa categoría se mantiene vacío hasta contar con datos reales.
-
-Consulta [las referencias y decisiones de diseño](docs/REFERENCIAS.md).
-
-Los resultados y límites de las pruebas están en [la verificación del mockup](docs/VERIFICACION.md).
-
-## Siguiente fase, después de aprobar el diseño
-
-Conectar Supabase Auth para personal autorizado; modelar información de contacto, ubicaciones, portada, categorías y productos; configurar Storage y sus políticas; implementar operaciones protegidas, tratamiento de consultas y despliegue. Esta fase no aplica migraciones ni altera el sitio anterior.
+La migración y el contenido inicial se aplicaron en DEV y PROD. La cuenta administradora de PROD usa `diederich.josue.emidio@gmail.com`; su contraseña inicial se guardó únicamente en `.env.local`. Las URI PostgreSQL no se pueden recuperar sin la contraseña existente del proyecto. El acceso con Google queda pendiente de configurar el proveedor OAuth en Supabase. Una compilación local no equivale a un despliegue. [Ver referencias](docs/REFERENCIAS.md) y [verificación del prototipo anterior](docs/VERIFICACION.md).

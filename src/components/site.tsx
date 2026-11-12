@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { motion, MotionConfig } from "framer-motion";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -25,7 +26,10 @@ import {
 } from "lucide-react";
 import { Facebook, Instagram } from "./social-icons";
 import { categories, services, type Product } from "@/lib/data";
-import { useDemo, whatsappLink } from "./demo-provider";
+import { useSite, whatsappLink } from "./site-provider";
+import { pageEntrance, reveal } from "./animation";
+
+const MotionLink = motion.create(Link);
 
 export function ArrowButton({
   href,
@@ -47,8 +51,51 @@ export function ArrowButton({
   );
 }
 export function Header({ active }: { active: string }) {
-  const { data } = useDemo();
+  const { data } = useSite();
   const [open, setOpen] = useState(false);
+  const [openDropdown, setOpenDropdown] = useState<"productos" | "servicios" | null>(null);
+  const headerRef = useRef<HTMLElement>(null);
+  const navRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (!openDropdown) return;
+
+    const closeOutside = (event: PointerEvent) => {
+      const target = event.target;
+      if (
+        !(target instanceof Element) ||
+        !navRef.current?.contains(target) ||
+        !target.closest(".nav-dropdown")
+      ) {
+        setOpenDropdown(null);
+      }
+    };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpenDropdown(null);
+    };
+
+    document.addEventListener("pointerdown", closeOutside);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", closeOutside);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [openDropdown]);
+
+  useEffect(() => {
+    if (!open) return;
+
+    const closeMobileMenu = (event: PointerEvent) => {
+      if (event.target instanceof Node && !headerRef.current?.contains(event.target)) {
+        setOpen(false);
+        setOpenDropdown(null);
+      }
+    };
+
+    document.addEventListener("pointerdown", closeMobileMenu);
+    return () => document.removeEventListener("pointerdown", closeMobileMenu);
+  }, [open]);
+
   return (
     <>
       <a className="skip-link" href="#main">
@@ -71,7 +118,7 @@ export function Header({ active }: { active: string }) {
           </div>
         </div>
       </div>
-      <header className="site-header">
+      <header ref={headerRef} className="site-header">
         <div className="container nav-inner">
           <Link href="/" aria-label="Maquirent, inicio" className="logo-link">
             <img
@@ -86,16 +133,23 @@ export function Header({ active }: { active: string }) {
             aria-expanded={open}
             aria-controls="navigation"
             aria-label={open ? "Cerrar menú" : "Abrir menú"}
-            onClick={() => setOpen(!open)}
+            onClick={() => {
+              setOpen((current) => !current);
+              setOpenDropdown(null);
+            }}
           >
             {open ? <X /> : <Menu />}
           </button>
           <nav
+            ref={navRef}
             id="navigation"
             className={`main-nav ${open ? "open" : ""}`}
             aria-label="Navegación principal"
             onClick={(event) => {
-              if ((event.target as HTMLElement).closest("a")) setOpen(false);
+              if ((event.target as HTMLElement).closest("a")) {
+                setOpen(false);
+                setOpenDropdown(null);
+              }
             }}
           >
             <Link className={active === "home" ? "active" : ""} href="/">
@@ -108,9 +162,13 @@ export function Header({ active }: { active: string }) {
               Nosotros
             </Link>
             <details
+              open={openDropdown === "productos"}
               className={`nav-dropdown ${active === "productos" ? "active" : ""}`}
             >
-              <summary>
+              <summary onClick={(event) => {
+                event.preventDefault();
+                setOpenDropdown((current) => current === "productos" ? null : "productos");
+              }}>
                 Productos <ChevronDown size={13} />
               </summary>
               <div className="nav-panel">
@@ -118,7 +176,7 @@ export function Header({ active }: { active: string }) {
                   Ver todo el catálogo <ArrowUpRight size={14} />
                 </Link>
                 {data.categories.map((c) => (
-                  <Link key={c.id} href={`/productos/${c.id}`}>
+                  <Link key={c.id} href={c.id === "llantas-de-trabajo" ? "/llantas" : `/productos/${c.id}`}>
                     {c.name}
                     <ChevronRight size={14} />
                   </Link>
@@ -126,9 +184,13 @@ export function Header({ active }: { active: string }) {
               </div>
             </details>
             <details
+              open={openDropdown === "servicios"}
               className={`nav-dropdown ${active === "servicios" ? "active" : ""}`}
             >
-              <summary>
+              <summary onClick={(event) => {
+                event.preventDefault();
+                setOpenDropdown((current) => current === "servicios" ? null : "servicios");
+              }}>
                 Servicios <ChevronDown size={13} />
               </summary>
               <div className="nav-panel">
@@ -143,6 +205,7 @@ export function Header({ active }: { active: string }) {
                 ))}
               </div>
             </details>
+            <Link className={active === "llantas" ? "active" : ""} href="/llantas">Llantas</Link>
             <Link
               className={active === "contacto" ? "active" : ""}
               href="/contacto"
@@ -166,8 +229,8 @@ export function Header({ active }: { active: string }) {
     </>
   );
 }
-function Footer() {
-  const { data } = useDemo();
+export function Footer() {
+  const { data } = useSite();
   return (
     <footer className="site-footer">
       <div className="container footer-grid">
@@ -202,28 +265,7 @@ function Footer() {
             </a>
           </div>
         </div>
-        <div>
-          <h3>Explora</h3>
-          <Link href="/">Inicio</Link>
-          <Link href="/nosotros">Nosotros</Link>
-          <Link href="/productos">Productos</Link>
-          <Link href="/servicios">Servicios</Link>
-          <Link href="/contacto">Contacto</Link>
-        </div>
-        <div>
-          <h3>Nuestros productos</h3>
-          {data.categories.map((c) => (
-            <Link key={c.id} href={`/productos/${c.id}`}>
-              {c.name}
-            </Link>
-          ))}
-          <h3 className="footer-subtitle">Nuestros servicios</h3>
-          <Link href="/servicios#traslados">Traslado de maquinaria</Link>
-          <Link href="/servicios#traslado-de-materiales">
-            Traslado de materiales
-          </Link>
-        </div>
-        <div>
+        <div className="footer-contact">
           <h3>Hablemos de tu proyecto</h3>
           <a href={`tel:${data.contact.phone.replace(/[^+\d]/g, "")}`}>
             <Phone size={15} />
@@ -249,7 +291,6 @@ function Footer() {
       <div className="container footer-bottom">
         <span>© 2026 Maquirent. Todos los derechos reservados.</span>
         <span className="footer-prototype">
-          Propuesta visual ·{" "}
           <Link href="/login">
             Acceso de la empresa <ArrowUpRight size={12} />
           </Link>
@@ -266,33 +307,36 @@ function Eyebrow({
   light?: boolean;
 }) {
   return (
-    <p className={`eyebrow ${light ? "eyebrow-light" : ""}`}>
+    <motion.p className={`eyebrow ${light ? "eyebrow-light" : ""}`} {...reveal()}>
       <span />
       {children}
-    </p>
+    </motion.p>
   );
 }
 function Hero() {
-  const { data } = useDemo();
+  const { data } = useSite();
   return (
     <section className="hero">
-      <img
+      <motion.img
         className="hero-photo"
         src={data.home.image}
         alt="Excavadora y camión de volteo de Maquirent trabajando en Guatemala"
         fetchPriority="high"
+        initial={{ opacity: 0.45, scale: 1.07 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 1.25, ease: [0.22, 1, 0.36, 1] }}
       />
       <div className="hero-shade" />
       <div className="hero-grid" aria-hidden="true" />
       <div className="container hero-content">
         <Eyebrow light>{data.home.eyebrow}</Eyebrow>
-        <h1>
+        <motion.h1 {...reveal(0.12, 42)}>
           {data.home.title}
           <br />
           <em>{data.home.accent}</em>
-        </h1>
-        <p className="hero-description">{data.home.description}</p>
-        <div className="hero-buttons">
+        </motion.h1>
+        <motion.p className="hero-description" {...reveal(0.22)}>{data.home.description}</motion.p>
+        <motion.div className="hero-buttons" {...reveal(0.32)}>
           <ArrowButton href="/productos">Explorar catálogo</ArrowButton>
           <Link className="hero-service-link" href="/servicios">
             <span>
@@ -300,11 +344,11 @@ function Hero() {
             </span>
             Conoce nuestros servicios
           </Link>
-        </div>
-        <div className="hero-note">
+        </motion.div>
+        <motion.div className="hero-note" {...reveal(0.42, 14)}>
           <span className="status-dot" />
           Equipo, transporte y un mismo aliado.
-        </div>
+        </motion.div>
       </div>
       <div className="hero-caption">
         <span>EN EL TERRENO. CONTIGO.</span>
@@ -326,47 +370,49 @@ function SolutionsStrip() {
   return (
     <section id="soluciones" className="solutions-strip">
       <div className="container solutions-inner">
-        <div className="solutions-intro">
+        <motion.div className="solutions-intro" {...reveal()}>
           <span>TODO EMPIEZA CON</span>
           <strong>EL EQUIPO CORRECTO.</strong>
-        </div>
-        <Link href="/productos/maquinaria-pesada">
+        </motion.div>
+        <MotionLink href="/productos/maquinaria-pesada" {...reveal(0.08)}>
           <HardHat />
           <div>
             <strong>Maquinaria pesada</strong>
             <span>Potencia para tu obra</span>
           </div>
           <ArrowUpRight size={18} />
-        </Link>
-        <Link href="/productos/camiones-de-volteo">
+        </MotionLink>
+        <MotionLink href="/productos/camiones-de-volteo" {...reveal(0.16)}>
           <Truck />
           <div>
             <strong>Camiones de volteo</strong>
             <span>Movemos tu proyecto</span>
           </div>
           <ArrowUpRight size={18} />
-        </Link>
-        <Link href="/productos/llantas-de-trabajo">
+        </MotionLink>
+        <MotionLink href="/llantas" {...reveal(0.24)}>
           <CircleDot />
           <div>
             <strong>Llantas de trabajo</strong>
             <span>Soporte para avanzar</span>
           </div>
           <ArrowUpRight size={18} />
-        </Link>
+        </MotionLink>
       </div>
     </section>
   );
 }
 function CategoryCards() {
-  const { data } = useDemo();
+  const { data } = useSite();
   return (
     <div className="category-grid">
       {data.categories.map((c, i) => (
-        <Link
+        <MotionLink
           className={`category-card category-${i}`}
-          href={`/productos/${c.id}`}
+          href={c.id === "llantas-de-trabajo" ? "/llantas" : `/productos/${c.id}`}
           key={c.id}
+          {...reveal(i * 0.1)}
+          whileHover={{ y: -5 }}
         >
           <img
             src={c.image || "/images/llanta-referencia.png"}
@@ -389,7 +435,7 @@ function CategoryCards() {
               <ArrowUpRight size={22} />
             </span>
           </div>
-        </Link>
+        </MotionLink>
       ))}
     </div>
   );
@@ -398,15 +444,15 @@ function CatalogIntro() {
   return (
     <section className="section container">
       <div className="section-heading">
-        <div>
+        <motion.div {...reveal()}>
           <Eyebrow>NUESTRO CATÁLOGO</Eyebrow>
           <h2>
             HECHOS PARA
             <br />
             EL TRABAJO DURO.
           </h2>
-        </div>
-        <div className="section-heading-aside">
+        </motion.div>
+        <motion.div className="section-heading-aside" {...reveal(0.12)}>
           <p>
             Encuentra la solución que tu proyecto necesita.
             <br />
@@ -415,7 +461,7 @@ function CatalogIntro() {
           <Link className="text-link" href="/productos">
             Ver todos los productos <ArrowUpRight size={18} />
           </Link>
-        </div>
+        </motion.div>
       </div>
       <CategoryCards />
     </section>
@@ -428,15 +474,15 @@ function Services({ full = false }: { full?: boolean }) {
     >
       <div className="container">
         <div className="section-heading">
-          <div>
+          <motion.div {...reveal()}>
             <Eyebrow light>SOLUCIONES QUE AVANZAN CONTIGO</Eyebrow>
             <h2>
               MÁS QUE EQUIPO.
               <br />
               UN ALIADO EN TU OBRA.
             </h2>
-          </div>
-          <div className="section-heading-aside">
+          </motion.div>
+          <motion.div className="section-heading-aside" {...reveal(0.12)}>
             <p>
               De la maquinaria al transporte, conectamos
               <br />
@@ -447,11 +493,11 @@ function Services({ full = false }: { full?: boolean }) {
                 Explorar servicios <ArrowUpRight size={18} />
               </Link>
             )}
-          </div>
+          </motion.div>
         </div>
         <div className="service-grid">
-          {services.map((s) => (
-            <article className="service-card" id={s.id} key={s.id}>
+          {services.map((s, index) => (
+            <motion.article className="service-card" id={s.id} key={s.id} {...reveal(index * 0.1)}>
               <div className="service-image">
                 <img src={s.image} alt={s.title} loading="lazy" />
                 <span>{s.number}</span>
@@ -462,7 +508,7 @@ function Services({ full = false }: { full?: boolean }) {
               <Link className="text-link" href={`/contacto?servicio=${s.id}`}>
                 Consultar servicio <ArrowUpRight size={17} />
               </Link>
-            </article>
+            </motion.article>
           ))}
         </div>
       </div>
@@ -472,7 +518,7 @@ function Services({ full = false }: { full?: boolean }) {
 function About({ full = false }: { full?: boolean }) {
   return (
     <section className="section container about-section">
-      <div className="about-visual">
+      <motion.div className="about-visual" {...reveal()}>
         <img
           src="/images/flota.jpg"
           alt="Flota de camiones y excavadoras de Maquirent"
@@ -485,8 +531,8 @@ function About({ full = false }: { full?: boolean }) {
           </span>
         </div>
         <div className="image-label">NUESTRA FLOTA · GUATEMALA</div>
-      </div>
-      <div className="about-copy">
+      </motion.div>
+      <motion.div className="about-copy" {...reveal(0.12)}>
         <Eyebrow>SOMOS MAQUIRENT</Eyebrow>
         <h2>
           EL RESPALDO QUE
@@ -520,7 +566,7 @@ function About({ full = false }: { full?: boolean }) {
         <ArrowButton href={full ? "/contacto" : "/nosotros"}>
           {full ? "Conversemos de tu proyecto" : "Conoce Maquirent"}
         </ArrowButton>
-      </div>
+      </motion.div>
     </section>
   );
 }
@@ -528,14 +574,14 @@ function Process() {
   return (
     <section className="process-section">
       <div className="container">
-        <div>
+        <motion.div {...reveal()}>
           <Eyebrow>ASÍ DE SENCILLO</Eyebrow>
           <h2>
             DE TU IDEA
             <br />
             AL SIGUIENTE PASO.
           </h2>
-        </div>
+        </motion.div>
         <div className="process-steps">
           {[
             [
@@ -553,12 +599,12 @@ function Process() {
               "Coordinamos contigo",
               "Acordamos disponibilidad, condiciones y traslado.",
             ],
-          ].map(([n, title, desc]) => (
-            <div className="process-step" key={n}>
+          ].map(([n, title, desc], index) => (
+            <motion.div className="process-step" key={n} {...reveal(index * 0.1)}>
               <span>{n}</span>
               <h3>{title}</h3>
               <p>{desc}</p>
-            </div>
+            </motion.div>
           ))}
         </div>
       </div>
@@ -568,13 +614,13 @@ function Process() {
 function ContactCTA() {
   return (
     <section className="contact-cta">
-      <div className="container">
+      <motion.div className="container" {...reveal()}>
         <div>
           <p>EL SIGUIENTE GRAN PROYECTO ES EL TUYO.</p>
           <h2>HAGAMOS QUE SUCEDA.</h2>
         </div>
         <ArrowButton href="/contacto">Hablemos de tu proyecto</ArrowButton>
-      </div>
+      </motion.div>
     </section>
   );
 }
@@ -590,14 +636,14 @@ function PageHeading({
   return (
     <section className="page-heading">
       <div className="container">
-        <div className="breadcrumb">
+        <motion.div className="breadcrumb" {...reveal(0, 14)}>
           <Link href="/">Inicio</Link>
           <ChevronRight size={12} />
           <span>{label}</span>
-        </div>
+        </motion.div>
         <Eyebrow>{label.toUpperCase()}</Eyebrow>
-        <h1>{title}</h1>
-        <p>{description}</p>
+        <motion.h1 {...reveal(0.1, 36)}>{title}</motion.h1>
+        <motion.p {...reveal(0.2)}>{description}</motion.p>
       </div>
       <div className="heading-lines" aria-hidden="true" />
     </section>
@@ -640,7 +686,7 @@ export function Modal({
   );
 }
 function Catalog({ category }: { category?: string }) {
-  const { data } = useDemo();
+  const { data } = useSite();
   const [selected, setSelected] = useState<Product | null>(null);
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState(category || "todos");
@@ -661,7 +707,7 @@ function Catalog({ category }: { category?: string }) {
         description="Explora nuestro catálogo y conversemos sobre lo que tu proyecto necesita."
       />
       <section className="container section catalog-section">
-        <div className="catalog-toolbar">
+        <motion.div className="catalog-toolbar" {...reveal()}>
           <div className="filter-tabs" aria-label="Filtrar productos">
             {[
               { id: "todos", name: "Todos los productos" },
@@ -686,18 +732,18 @@ function Catalog({ category }: { category?: string }) {
               onChange={(e) => setSearch(e.target.value)}
             />
           </label>
-        </div>
-        <div className="catalog-count">
+        </motion.div>
+        <motion.div className="catalog-count" {...reveal(0.1, 14)}>
           <span>
             {items.length} {items.length === 1 ? "equipo" : "equipos"} en el
             catálogo
           </span>
           <span>Disponibilidad y condiciones bajo consulta</span>
-        </div>
+        </motion.div>
         <div className="product-grid">
-          {items.map((p) => (
-            <article className="product-card" key={p.id}>
-              <div className="product-image">
+          {items.map((p, index) => (
+            <motion.article className="product-card" key={p.id} {...reveal((index % 3) * 0.08)}>
+              <div className={`product-image ${p.tire ? "tire-catalog-image" : ""}`}>
                 <img src={p.image} alt={p.name} loading="lazy" />
                 <span>
                   {data.categories.find((c) => c.id === p.category)?.name}
@@ -710,7 +756,7 @@ function Catalog({ category }: { category?: string }) {
                   Ver equipo <ArrowUpRight size={18} />
                 </button>
               </div>
-            </article>
+            </motion.article>
           ))}
         </div>
         {!items.length && (
@@ -734,7 +780,7 @@ function Catalog({ category }: { category?: string }) {
             )}
           </div>
         )}
-        <div className="catalog-help">
+        <motion.div className="catalog-help" {...reveal()}>
           <div>
             <HardHat size={32} />
             <div>
@@ -745,7 +791,7 @@ function Catalog({ category }: { category?: string }) {
             </div>
           </div>
           <ArrowButton href="/contacto">Recibir asesoría</ArrowButton>
-        </div>
+        </motion.div>
       </section>
       {selected && (
         <Modal
@@ -770,7 +816,7 @@ function Catalog({ category }: { category?: string }) {
             <Link
               className="button button-yellow"
               href={whatsappLink(
-                data.contact.whatsapp,
+                selected.tire ? data.llantra.whatsapp : data.contact.whatsapp,
                 `Hola, me interesa cotizar: ${selected.name}.`,
               )}
               target="_blank"
@@ -785,9 +831,18 @@ function Catalog({ category }: { category?: string }) {
   );
 }
 function Contact() {
-  const { data } = useDemo();
-  const [preview, setPreview] = useState(false);
+  const { data } = useSite();
+  const [feedback, setFeedback] = useState<{ok:boolean;message:string}|null>(null);
+  const [submitting, setSubmitting] = useState(false);
   const [service, setService] = useState("");
+  const [selectedLocationId, setSelectedLocationId] = useState<string | null>(null);
+  const selectedLocation = data.contact.locations.find((location) => location.id === selectedLocationId) ?? data.contact.locations[0];
+  const selectedLocationNumber = String(data.contact.locations.findIndex((location) => location.id === selectedLocation?.id) + 1).padStart(2, "0");
+  const selectedEmbed = selectedLocation?.embed && /^https:\/\/www\.google\.com\/maps(?:\/embed\?|\?)/.test(selectedLocation.embed)
+    ? selectedLocation.embed
+    : selectedLocation
+      ? `https://www.google.com/maps?q=${encodeURIComponent(selectedLocation.address)}&output=embed`
+      : "";
   useEffect(() => {
     const id = new URLSearchParams(window.location.search).get("servicio");
     const match = services.find((s) => s.id === id);
@@ -801,7 +856,7 @@ function Contact() {
         description="Cuéntanos qué necesitas. Encontremos juntos el equipo y la solución para tu obra."
       />
       <section className="container section contact-layout">
-        <div className="contact-information">
+        <motion.div className="contact-information" {...reveal()}>
           <Eyebrow>HABLEMOS</Eyebrow>
           <h2>
             ESTAMOS PARA
@@ -867,12 +922,24 @@ function Contact() {
               <Instagram size={21} />
             </a>
           </div>
-        </div>
-        <form
+        </motion.div>
+        <motion.form
           className="contact-form"
-          onSubmit={(e) => {
+          {...reveal(0.12)}
+          onSubmit={async (e) => {
             e.preventDefault();
-            setPreview(true);
+            if (submitting) return;
+            const form = e.currentTarget;
+            const fields = new FormData(form);
+            setSubmitting(true); setFeedback(null);
+            try {
+              const response = await fetch("/api/contact", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: fields.get("nombre"), phone: fields.get("telefono"), email: fields.get("correo"), service: fields.get("servicio"), location: fields.get("ubicacion"), message: fields.get("mensaje"), website: fields.get("website") }) });
+              const result = await response.json();
+              if (!response.ok) throw new Error(result.error || "No pudimos enviar tu consulta.");
+              setFeedback({ok:true,message:"Recibimos tu consulta. El equipo de Maquirent te contactará pronto."});
+              form.reset(); setService("");
+            } catch (error) { setFeedback({ok:false,message:error instanceof Error ? error.message : "No pudimos enviar tu consulta. Intenta nuevamente."}); }
+            finally { setSubmitting(false); }
           }}
         >
           <h2>Cuéntanos de tu proyecto</h2>
@@ -945,50 +1012,79 @@ function Contact() {
               />
             </label>
           </div>
-          <button className="button button-yellow" type="submit">
-            Preparar consulta <ArrowUpRight size={18} />
+          <input name="website" autoComplete="off" tabIndex={-1} aria-hidden="true" style={{position:"absolute",left:"-10000px"}} />
+          <button className="button button-yellow" type="submit" disabled={submitting}>
+            {submitting ? "Enviando…" : "Enviar consulta"} <ArrowUpRight size={18} />
           </button>
           <p className="form-disclaimer">
-            Formulario de demostración. No envía ni almacena tus datos.
+            Usaremos estos datos solo para responder a tu solicitud.
           </p>
-          {preview && (
-            <div className="form-feedback" role="status">
-              <Check size={20} />
+          {feedback && (
+            <div className="form-feedback" role={feedback.ok ? "status" : "alert"}>
+              {feedback.ok && <Check size={20} />}
               <div>
-                <strong>Así se verá la confirmación de tu consulta.</strong>
-                <p>
-                  Esta es una vista previa. No se ha enviado ningún mensaje.
-                </p>
+                <strong>{feedback.ok ? "Consulta enviada" : "No se pudo enviar"}</strong>
+                <p>{feedback.message}</p>
               </div>
             </div>
           )}
-        </form>
+        </motion.form>
       </section>
       <section className="locations-section">
         <div className="container">
-          <Eyebrow>CERCA DE TU PROYECTO</Eyebrow>
-          <h2>ENCUÉNTRANOS.</h2>
-          <div className="locations-grid">
-            {data.contact.locations.map((l) => (
-              <article className="location-card" key={l.id}>
-                <div className="location-art">
-                  <MapPin size={38} />
-                  <span>MAQUIRENT · GUATEMALA</span>
+          <motion.div className="locations-heading" {...reveal()}>
+            <div>
+              <Eyebrow>VEN A CONOCERNOS</Eyebrow>
+              <h2>ENCUÉNTRANOS.</h2>
+            </div>
+            <p>Estamos en Guatemala, listos para conversar sobre el equipo y el transporte que necesita tu proyecto.</p>
+          </motion.div>
+          <div className="location-showcase">
+            <motion.div className="location-details" {...reveal(0.08)}>
+              <span className="location-details-kicker"><MapPin size={18} /> UBICACIÓN MAQUIRENT</span>
+              {data.contact.locations.length > 1 && (
+                <div className="location-selector" role="group" aria-label="Seleccionar ubicación">
+                  {data.contact.locations.map((location, index) => (
+                    <button
+                      type="button"
+                      key={location.id}
+                      className={location.id === selectedLocation?.id ? "is-active" : ""}
+                      onClick={() => setSelectedLocationId(location.id)}
+                      aria-pressed={location.id === selectedLocation?.id}
+                    >
+                      <span>{String(index + 1).padStart(2, "0")}</span>{location.name}
+                    </button>
+                  ))}
                 </div>
-                <div>
-                  <h3>{l.name}</h3>
-                  <p>{l.address}</p>
-                  <a
-                    className="text-link"
-                    href={l.map}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    Cómo llegar <ArrowUpRight size={18} />
+              )}
+              <div className="location-details-main">
+                <span className="location-details-number">{selectedLocationNumber} / GUATEMALA</span>
+                <h3>{selectedLocation?.name}</h3>
+                <p>{selectedLocation?.address}</p>
+                {selectedLocation && (
+                  <a className="button button-yellow location-directions" href={selectedLocation.map} target="_blank" rel="noopener noreferrer">
+                    Cómo llegar <ArrowUpRight size={19} />
                   </a>
-                </div>
-              </article>
-            ))}
+                )}
+              </div>
+              <span className="location-details-foot">MAQUINARIA · TRANSPORTE · GUATEMALA</span>
+            </motion.div>
+            <motion.div className="location-map" {...reveal(0.16)}>
+              <div className="location-map-topline"><span><span className="location-map-live" /> MAPA INTERACTIVO</span><span>ACERCA, MUEVE Y EXPLORA</span></div>
+              <iframe
+                key={selectedLocation?.id}
+                title={`Mapa de ${selectedLocation?.name ?? "Maquirent"}`}
+                src={selectedEmbed}
+                loading="eager"
+                referrerPolicy="strict-origin-when-cross-origin"
+                allowFullScreen
+              />
+              {selectedLocation && (
+                <a className="location-map-link" href={selectedLocation.map} target="_blank" rel="noopener noreferrer">
+                  Abrir en Google Maps <ArrowUpRight size={17} />
+                </a>
+              )}
+            </motion.div>
           </div>
         </div>
       </section>
@@ -1002,11 +1098,11 @@ export function Site({
   page?: "home" | "nosotros" | "productos" | "servicios" | "contacto";
   category?: string;
 }) {
-  const { data } = useDemo();
+  const { data } = useSite();
   return (
-    <>
+    <MotionConfig reducedMotion="user">
       <Header active={page} />
-      <main id="main">
+      <motion.main id="main" {...pageEntrance}>
         {page === "home" && (
           <>
             <Hero />
@@ -1049,7 +1145,7 @@ export function Site({
           </>
         )}
         {page === "contacto" && <Contact />}
-      </main>
+      </motion.main>
       <Footer />
       <a
         className="floating-whatsapp"
@@ -1061,6 +1157,6 @@ export function Site({
         <MessageCircle size={25} />
         <span>¿En qué te ayudamos?</span>
       </a>
-    </>
+    </MotionConfig>
   );
 }

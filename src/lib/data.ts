@@ -13,9 +13,9 @@ export const categories = [
   },
   {
     id: "llantas-de-trabajo",
-    name: "Llantas de trabajo",
-    description: "El soporte para seguir avanzando.",
-    image: "",
+    name: "Llantas · Llantra",
+    description: "Llantas nuevas para tu trabajo diario.",
+    image: "/images/llantra/aw002-render.png",
   },
 ];
 export type Category = {
@@ -32,12 +32,31 @@ export type Product = {
   description: string;
   active: boolean;
   featured: boolean;
+  tire?: {
+    brand: string;
+    model: string;
+    size: string;
+    loadIndex: string;
+    plyRating: number;
+    usage: string;
+    originalImage: string;
+    offerImage: string;
+    construction?: string;
+    loadCapacitySingleKg?: number;
+    loadCapacityDualKg?: number;
+    speedIndex?: string;
+    speedLimitKmh?: number;
+    treadDepthMm?: string;
+    applications?: string;
+    pricing: { quantity: number; unitPrice: number; from: boolean }[];
+  };
 };
 export type Location = {
   id: string;
   name: string;
   address: string;
   map: string;
+  embed?: string;
 };
 export type SiteData = {
   home: {
@@ -59,9 +78,25 @@ export type SiteData = {
   };
   products: Product[];
   categories: Category[];
+  llantra: {
+    logo: string;
+    phone: string;
+    whatsapp: string;
+    headline: string;
+    description: string;
+    priceNote: string;
+  };
 };
 export const initialData: SiteData = {
   categories,
+  llantra: {
+    logo: "/images/llantra/logo-llantra.png",
+    phone: "+502 5849-8830",
+    whatsapp: "50258498830",
+    headline: "TU TRABAJO SIGUE. TUS LLANTAS TAMBIÉN.",
+    description: "Llantas de trabajo para transporte comercial. Conoce Llantra, la línea de venta de llantas de Maquirent, y encuentra una opción para seguir tu camino.",
+    priceNote: "Precios por llanta con IVA incluido según la pieza proporcionada. Confirma disponibilidad, medida y vigencia de la oferta con Llantra.",
+  },
   home: {
     eyebrow: "MAQUINARIA Y TRANSPORTE EN GUATEMALA",
     title: "LA FUERZA DETRÁS",
@@ -84,11 +119,43 @@ export const initialData: SiteData = {
         name: "San Miguel Petapa",
         address:
           "23 calle 16-01, Villa Hermosa 1, zona 7, San Miguel Petapa, Guatemala.",
-        map: "https://www.google.com/maps/search/?api=1&query=14.527974,-90.554673",
+        map: "https://www.google.com/maps/place/Constructora+Maquirent/@14.5281239,-90.5550292,16z/data=!4m6!3m5!1s0x8589a75ad5a1e223:0x886c8213a30de5ae!8m2!3d14.5281239!4d-90.5550292!16s%2Fg%2F11ybc_shjp",
+        embed: "https://www.google.com/maps?q=14.5281239,-90.5550292&output=embed",
       },
     ],
   },
   products: [
+    {
+      id: "aulice-aw002",
+      name: "AULICE AW002",
+      category: "llantas-de-trabajo",
+      image: "/images/llantra/aw002-render.png",
+      description: "Llanta radial sin cámara 11R22.5 para uso comercial. Índice de carga 149/146 y clasificación 18PR. Precios por cantidad con IVA incluido.",
+      active: true,
+      featured: true,
+      tire: {
+        brand: "AULICE",
+        model: "AW002",
+        size: "11R22.5",
+        loadIndex: "149/146",
+        plyRating: 18,
+        usage: "Mixto / eje de tracción y direccional",
+        originalImage: "/images/llantra/aw002-original.jpg",
+        offerImage: "/images/llantra/oferta-aw002.png",
+        construction: "Radial, tubeless (sin cámara)",
+        loadCapacitySingleKg: 3250,
+        loadCapacityDualKg: 3000,
+        speedIndex: "K (según lote)",
+        speedLimitKmh: 110,
+        treadDepthMm: "14.5–15",
+        applications: "Camiones de volteo, camiones de carga, tráiler y buses",
+        pricing: [
+          { quantity: 2, unitPrice: 1426, from: false },
+          { quantity: 4, unitPrice: 1399, from: false },
+          { quantity: 6, unitPrice: 1345, from: true },
+        ],
+      },
+    },
     {
       id: "excavadora",
       name: "Excavadora",

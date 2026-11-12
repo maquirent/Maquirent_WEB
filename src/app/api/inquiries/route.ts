@@ -1,0 +1,5 @@
+import { z } from "zod";
+import { requireAdmin } from "@/lib/auth";
+import { errorResponse, HttpError, jsonBody, sameOrigin } from "@/lib/http";
+export async function GET(){try{const {supabase}=await requireAdmin();const {data,error}=await supabase.from("maquirent_inquiries").select("id,name,phone,email,service,location,message,status,created_at").order("created_at",{ascending:false}).limit(200);if(error)throw new HttpError(503,"No se pudieron cargar las consultas.");return Response.json({data},{headers:{"Cache-Control":"no-store"}});}catch(error){return errorResponse(error);}}
+export async function PATCH(request:Request){try{sameOrigin(request);const {supabase}=await requireAdmin();const body=z.object({id:z.uuid(),status:z.enum(["new","contacted","closed"])}).parse(await jsonBody(request,1000));const {data,error}=await supabase.from("maquirent_inquiries").update({status:body.status}).eq("id",body.id).select("id").single();if(error||!data)throw new HttpError(404,"No se encontró la consulta.");return Response.json({ok:true});}catch(error){return errorResponse(error);}}

@@ -31,14 +31,13 @@ import {
 } from "lucide-react";
 import {
   categories,
-  initialData,
   type Product,
   type Category,
   type SiteData,
 } from "@/lib/data";
-import { useDemo } from "./demo-provider";
+import { useSite } from "./site-provider";
 import { Modal } from "./site";
-type Section = "home" | "inicio" | "contacto" | "catalogo";
+type Section = "home" | "inicio" | "contacto" | "catalogo" | "llantas" | "consultas";
 const navItems = [
   { id: "home", href: "/dashboard", label: "Resumen", icon: LayoutDashboard },
   {
@@ -59,6 +58,8 @@ const navItems = [
     label: "Catálogo",
     icon: Package,
   },
+  { id: "llantas", href: "/dashboard/llantas", label: "Llantra", icon: CircleHelp },
+  { id: "consultas", href: "/dashboard/consultas", label: "Consultas", icon: FileImage },
 ];
 function ImageUpload({
   value,
@@ -69,22 +70,32 @@ function ImageUpload({
   onChange: (value: string) => void;
   label: string;
 }) {
-  const { notify } = useDemo();
+  const { notify } = useSite();
   const [library, setLibrary] = useState(false);
-  function select(e: ChangeEvent<HTMLInputElement>) {
+  const [uploading, setUploading] = useState(false);
+  async function select(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
     if (
       !["image/jpeg", "image/png", "image/webp"].includes(file.type) ||
-      file.size > 1_500_000
+      file.size > 5_242_880
     ) {
-      notify("Selecciona una imagen JPG, PNG o WebP de hasta 1.5 MB.");
+      notify("Selecciona una imagen JPG, PNG o WebP de hasta 5 MB.");
       e.target.value = "";
       return;
     }
-    const reader = new FileReader();
-    reader.onload = () => onChange(reader.result as string);
-    reader.readAsDataURL(file);
+    const form = new FormData();
+    form.set("file", file);
+    setUploading(true);
+    try {
+      const response = await fetch("/api/media", { method: "POST", body: form });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "No se pudo subir la imagen.");
+      onChange(result.url);
+      notify("Imagen subida. Guarda los cambios para publicarla.");
+    } catch (error) {
+      notify(error instanceof Error ? error.message : "No se pudo subir la imagen.");
+    } finally { setUploading(false); }
     e.target.value = "";
   }
   return (
@@ -98,13 +109,14 @@ function ImageUpload({
       </div>
       <div>
         <strong>{label}</strong>
-        <p>JPG, PNG o WebP · Máximo 1.5 MB</p>
+        <p>JPG, PNG o WebP · Máximo 5 MB</p>
         <label className="button button-small button-outline-dark upload-label">
           <Upload size={15} />
-          Cambiar imagen
+          {uploading ? "Subiendo imagen…" : "Cambiar imagen"}
           <input
             type="file"
             accept="image/png,image/jpeg,image/webp"
+            disabled={uploading}
             onChange={select}
           />
         </label>
@@ -175,7 +187,7 @@ function Panel({
   );
 }
 function Overview() {
-  const { data } = useDemo();
+  const { data } = useSite();
   return (
     <>
       <div className="dashboard-welcome">
@@ -262,6 +274,18 @@ function Overview() {
             desc: "Agrega equipos y organiza sus fotografías e información.",
             href: "/dashboard/catalogo",
           },
+          {
+            icon: CircleHelp,
+            title: "Llantra",
+            desc: "Actualiza la marca, contacto y oferta de llantas.",
+            href: "/dashboard/llantas",
+          },
+          {
+            icon: FileImage,
+            title: "Consultas",
+            desc: "Revisa las solicitudes recibidas desde el sitio.",
+            href: "/dashboard/consultas",
+          },
         ].map((c) => (
           <Link className="quick-card" href={c.href} key={c.href}>
             <c.icon size={26} />
@@ -274,32 +298,21 @@ function Overview() {
           </Link>
         ))}
       </div>
-      <div className="prototype-info">
-        <ShieldCheck size={24} />
-        <div>
-          <h3>Estás explorando el mockup de Maquirent</h3>
-          <p>
-            Las ediciones se guardan solo en este navegador y se reflejan en la
-            vista del sitio. La autenticación y Supabase se implementarán
-            después de aprobar el diseño.
-          </p>
-        </div>
-        <span>FASE 01 · DISEÑO</span>
-      </div>
+      <div className="prototype-info"><ShieldCheck size={24} /><div><h3>Contenido conectado al sitio</h3><p>Los cambios guardados se muestran en la web pública. Revisa los datos antes de publicarlos.</p></div><span>ADMINISTRACIÓN</span></div>
     </>
   );
 }
 function HomeEditor() {
-  const { data, save } = useDemo();
+  const { data, save } = useSite();
   const [draft, setDraft] = useState(data.home);
   useEffect(() => {
     setDraft(data.home);
   }, [data.home]);
   return (
     <form
-      onSubmit={(e) => {
+      onSubmit={async (e) => {
         e.preventDefault();
-        save({ ...data, home: draft });
+        await save({ ...data, home: draft });
       }}
     >
       <div className="editor-columns">
@@ -388,7 +401,7 @@ function HomeEditor() {
             </span>
           </div>
           <p>
-            Los cambios guardados aparecerán en la página de inicio del mockup.
+            Los cambios guardados aparecerán en la página de inicio.
           </p>
           <Link href="/" target="_blank" className="text-link">
             Abrir sitio completo <ExternalLink size={15} />
@@ -398,7 +411,7 @@ function HomeEditor() {
       <div className="save-bar">
         <span>
           <CircleHelp size={16} />
-          Cambios locales para revisar la propuesta.
+          Los cambios se publican al guardar.
         </span>
         <button className="button button-yellow" type="submit">
           <Save size={17} />
@@ -409,7 +422,7 @@ function HomeEditor() {
   );
 }
 function ContactEditor() {
-  const { data, save, notify } = useDemo();
+  const { data, save, notify } = useSite();
   const [draft, setDraft] = useState(data.contact);
   useEffect(() => {
     setDraft(data.contact);
@@ -418,13 +431,13 @@ function ContactEditor() {
     setDraft({ ...draft, [key]: value });
   return (
     <form
-      onSubmit={(e) => {
+      onSubmit={async (e) => {
         e.preventDefault();
         if (!/^\d{8,15}$/.test(draft.whatsapp.replace(/\D/g, ""))) {
           notify("Revisa el número de WhatsApp e incluye el código de país.");
           return;
         }
-        save({ ...data, contact: draft });
+        await save({ ...data, contact: draft });
       }}
     >
       <div className="editor-columns contact-editor-columns">
@@ -554,6 +567,25 @@ function ContactEditor() {
                       />
                     </label>
                   ))}
+                  <label>
+                    Mapa interactivo (enlace de inserción)
+                    <input
+                      type="url"
+                      value={l.embed ?? ""}
+                      placeholder="https://www.google.com/maps?q=...&output=embed"
+                      onChange={(e) =>
+                        setDraft({
+                          ...draft,
+                          locations: draft.locations.map((x) =>
+                            x.id === l.id
+                              ? { ...x, embed: e.target.value || undefined }
+                              : x,
+                          ),
+                        })
+                      }
+                    />
+                    <small>Para marcar el punto exacto usa https://www.google.com/maps?q=LAT,LON&amp;output=embed. Si se deja vacío, se buscará la dirección.</small>
+                  </label>
                 </div>
               ))}
               <button
@@ -609,7 +641,7 @@ function ContactEditor() {
       <div className="save-bar">
         <span>
           <CircleHelp size={16} />
-          Se actualizará la vista local del sitio.
+          Se actualizará la vista pública del sitio.
         </span>
         <button className="button button-yellow" type="submit">
           <Save size={17} />
@@ -620,7 +652,7 @@ function ContactEditor() {
   );
 }
 function CatalogEditor() {
-  const { data, save } = useDemo();
+  const { data, save } = useSite();
   const [filter, setFilter] = useState("todos");
   const [search, setSearch] = useState("");
   const [editing, setEditing] = useState<Product | null>(null);
@@ -632,22 +664,24 @@ function CatalogEditor() {
       p.name.toLowerCase().includes(search.toLowerCase()),
   );
   function newProduct() {
+    const category = filter === "todos" ? "maquinaria-pesada" : filter;
     setEditing({
       id: crypto.randomUUID(),
       name: "",
-      category: filter === "todos" ? "maquinaria-pesada" : filter,
+      category,
       image: "",
       description: "",
       active: true,
       featured: false,
+      ...(category === "llantas-de-trabajo" ? { tire: { brand: "", model: "", size: "", loadIndex: "", plyRating: 18, usage: "", originalImage: "", offerImage: "", pricing: [{quantity:2,unitPrice:0,from:false},{quantity:4,unitPrice:0,from:false},{quantity:6,unitPrice:0,from:true}] } } : {}),
     });
   }
-  function persist() {
+  async function persist() {
     if (!editing) return;
     const next = data.products.some((p) => p.id === editing.id)
       ? data.products.map((p) => (p.id === editing.id ? editing : p))
       : [...data.products, editing];
-    if (save({ ...data, products: next })) setEditing(null);
+    if (await save({ ...data, products: next })) setEditing(null);
   }
   return (
     <>
@@ -731,7 +765,7 @@ function CatalogEditor() {
                       <button
                         className="icon-button delete-button"
                         aria-label={`Eliminar ${p.name}`}
-                        title="Eliminar del mockup"
+                        title="Eliminar producto"
                         onClick={() => setRemove(p)}
                       >
                         <Trash2 size={17} />
@@ -803,9 +837,7 @@ function CatalogEditor() {
         <div>
           <h3>Un catálogo con información real</h3>
           <p>
-            Los equipos e imágenes iniciales provienen de la página anterior.
-            Las llantas están pendientes de incorporar; agrega los productos
-            cuando cuentes con sus fotografías y datos.
+            Edita las fotografías, datos y precios de cada producto. La ficha de AULICE AW002 incluye los datos proporcionados por Llantra.
           </p>
         </div>
       </div>
@@ -816,10 +848,10 @@ function CatalogEditor() {
         >
           <form
             className="product-editor"
-            onSubmit={(e) => {
+            onSubmit={async (e) => {
               e.preventDefault();
               if (
-                save({
+                await save({
                   ...data,
                   categories: data.categories.map((c) =>
                     c.id === categoryEditing.id ? categoryEditing : c,
@@ -896,9 +928,9 @@ function CatalogEditor() {
         >
           <form
             className="product-editor"
-            onSubmit={(e) => {
+            onSubmit={async (e) => {
               e.preventDefault();
-              persist();
+              await persist();
             }}
           >
             <span className="eyebrow">CATÁLOGO DE MAQUIRENT</span>
@@ -929,9 +961,7 @@ function CatalogEditor() {
                 Categoría
                 <select
                   value={editing.category}
-                  onChange={(e) =>
-                    setEditing({ ...editing, category: e.target.value })
-                  }
+                  onChange={(e) => setEditing({ ...editing, category: e.target.value, ...(e.target.value === "llantas-de-trabajo" && !editing.tire ? { tire: { brand: "", model: "", size: "", loadIndex: "", plyRating: 18, usage: "", originalImage: "", offerImage: "", pricing: [{quantity:2,unitPrice:0,from:false},{quantity:4,unitPrice:0,from:false},{quantity:6,unitPrice:0,from:true}] } } : {}) })}
                 >
                   {data.categories.map((c) => (
                     <option key={c.id} value={c.id}>
@@ -953,6 +983,21 @@ function CatalogEditor() {
                   maxLength={400}
                 />
               </label>
+              {editing.category === "llantas-de-trabajo" && editing.tire && <>
+                <h3>Ficha técnica y precios de Llantra</h3>
+                {([
+                  ["brand", "Marca"], ["model", "Modelo"], ["size", "Medida"], ["loadIndex", "Índice de carga"], ["usage", "Uso"], ["construction", "Construcción"], ["speedIndex", "Índice de velocidad"], ["treadDepthMm", "Profundidad de banda (mm)"], ["applications", "Aplicaciones"],
+                ] as const).map(([key, label]) => <label key={key}>{label}<input value={editing.tire?.[key] || ""} onChange={e => setEditing({ ...editing, tire: { ...editing.tire!, [key]: e.target.value } })} required={!(["construction", "speedIndex", "treadDepthMm", "applications"] as string[]).includes(key)} maxLength={key === "applications" ? 200 : 100}/></label>)}
+                <label>Clasificación PR<input type="number" min="1" max="100" value={editing.tire.plyRating} onChange={e => setEditing({ ...editing, tire: { ...editing.tire!, plyRating: Number(e.target.value) } })} required/></label>
+                <label>Capacidad sencilla (kg)<input type="number" min="1" value={editing.tire.loadCapacitySingleKg ?? ""} onChange={e => setEditing({ ...editing, tire: { ...editing.tire!, loadCapacitySingleKg: e.target.value ? Number(e.target.value) : undefined } })}/></label>
+                <label>Capacidad dual (kg)<input type="number" min="1" value={editing.tire.loadCapacityDualKg ?? ""} onChange={e => setEditing({ ...editing, tire: { ...editing.tire!, loadCapacityDualKg: e.target.value ? Number(e.target.value) : undefined } })}/></label>
+                <label>Velocidad máxima (km/h)<input type="number" min="1" value={editing.tire.speedLimitKmh ?? ""} onChange={e => setEditing({ ...editing, tire: { ...editing.tire!, speedLimitKmh: e.target.value ? Number(e.target.value) : undefined } })}/></label>
+                <ImageUpload label="Fotografía original de la llanta" value={editing.tire.originalImage} onChange={image => setEditing({ ...editing, tire: { ...editing.tire!, originalImage: image } })}/>
+                <ImageUpload label="Pieza comercial de Llantra" value={editing.tire.offerImage} onChange={image => setEditing({ ...editing, tire: { ...editing.tire!, offerImage: image } })}/>
+                <h3>Precios por cantidad · IVA incluido</h3>
+                {editing.tire.pricing.map((price, index) => <div key={index} className="form-grid"><label>Cantidad mínima<input type="number" min="1" value={price.quantity} onChange={e => setEditing({ ...editing, tire: { ...editing.tire!, pricing: editing.tire!.pricing.map((p,i) => i === index ? { ...p, quantity: Number(e.target.value) } : p) } })} required/></label><label>Precio por llanta (Q)<input type="number" min="0.01" step="0.01" value={price.unitPrice || ""} onChange={e => setEditing({ ...editing, tire: { ...editing.tire!, pricing: editing.tire!.pricing.map((p,i) => i === index ? { ...p, unitPrice: Number(e.target.value) } : p) } })} required/></label><label className="checkbox-label"><input type="checkbox" checked={price.from} onChange={e => setEditing({ ...editing, tire: { ...editing.tire!, pricing: editing.tire!.pricing.map((p,i) => i === index ? { ...p, from: e.target.checked } : p) } })}/>Aplicar a esta cantidad o más</label><button type="button" className="text-link" onClick={() => setEditing({ ...editing, tire: { ...editing.tire!, pricing: editing.tire!.pricing.filter((_,i) => i !== index) } })}>Quitar tramo</button></div>)}
+                <button type="button" className="text-link" onClick={() => setEditing({ ...editing, tire: { ...editing.tire!, pricing: [...editing.tire!.pricing, {quantity:1,unitPrice:0,from:false}] } })}>Agregar tramo de precio</button>
+              </>}
               <label className="checkbox-label">
                 <input
                   type="checkbox"
@@ -979,7 +1024,7 @@ function CatalogEditor() {
               </button>
               <button
                 className="button button-yellow"
-                disabled={!editing.image}
+                disabled={!editing.image || (editing.category === "llantas-de-trabajo" && (!editing.tire?.originalImage || !editing.tire.offerImage))}
                 type="submit"
               >
                 <Save size={17} />
@@ -991,15 +1036,14 @@ function CatalogEditor() {
       )}
       {remove && (
         <Modal
-          label="Eliminar producto del mockup"
+          label="Eliminar producto"
           onClose={() => setRemove(null)}
         >
           <div className="delete-confirm">
             <Trash2 size={30} />
             <h2>¿Eliminar {remove.name}?</h2>
             <p>
-              Se quitará del catálogo de este navegador. Puedes restaurar el
-              mockup original desde el panel.
+              Se quitará del catálogo público. Esta acción se guarda en la base de datos.
             </p>
             <div className="modal-actions">
               <button
@@ -1010,9 +1054,9 @@ function CatalogEditor() {
               </button>
               <button
                 className="button button-danger"
-                onClick={() => {
+                onClick={async () => {
                   if (
-                    save({
+                    await save({
                       ...data,
                       products: data.products.filter((p) => p.id !== remove.id),
                     })
@@ -1020,7 +1064,7 @@ function CatalogEditor() {
                     setRemove(null);
                 }}
               >
-                Eliminar del mockup
+                Eliminar producto
               </button>
             </div>
           </div>
@@ -1029,10 +1073,37 @@ function CatalogEditor() {
     </>
   );
 }
+function LlantraEditor() {
+  const { data, save, saving } = useSite();
+  const [draft, setDraft] = useState(data.llantra);
+  useEffect(() => setDraft(data.llantra), [data.llantra]);
+  return <form onSubmit={async e => { e.preventDefault(); await save({ ...data, llantra: draft }); }}>
+    <div className="editor-columns"><div><Panel title="Marca y contacto de Llantra" description="Esta información aparece en la página de venta de llantas." icon={<CircleHelp size={20}/> }><div className="admin-form">
+      <ImageUpload label="Logo de Llantra" value={draft.logo} onChange={logo => setDraft({ ...draft, logo })}/>
+      <label>Teléfono<input value={draft.phone} onChange={e => setDraft({ ...draft, phone: e.target.value })} required maxLength={30}/></label>
+      <label>WhatsApp con código de país, solo números<input value={draft.whatsapp} onChange={e => setDraft({ ...draft, whatsapp: e.target.value.replace(/\D/g, "") })} required pattern="[0-9]{8,15}"/></label>
+      <label>Título principal<input value={draft.headline} onChange={e => setDraft({ ...draft, headline: e.target.value })} required maxLength={100}/></label>
+      <label>Descripción<textarea value={draft.description} onChange={e => setDraft({ ...draft, description: e.target.value })} rows={4} required maxLength={500}/></label>
+      <label>Nota de precios<textarea value={draft.priceNote} onChange={e => setDraft({ ...draft, priceNote: e.target.value })} rows={3} required maxLength={300}/></label>
+    </div></Panel></div><aside className="editor-preview"><span>VISTA DEL PRODUCTO</span><img src={data.products.find(p => p.category === "llantas-de-trabajo")?.image} alt="Llanta del catálogo"/><p>Las especificaciones y los precios se editan desde el producto correspondiente en Catálogo.</p><Link href="/dashboard/catalogo" className="text-link">Editar llantas y precios <ArrowUpRight size={15}/></Link><Link href="/llantas" target="_blank" className="text-link">Abrir página Llantra <ExternalLink size={15}/></Link></aside></div>
+    <div className="save-bar"><span>Los cambios se publican al guardar.</span><button className="button button-yellow" type="submit" disabled={saving}><Save size={17}/>{saving ? "Guardando…" : "Guardar cambios"}</button></div>
+  </form>;
+}
+
+type Inquiry = { id:string; name:string; phone:string; email:string; service:string; location:string; message:string; status:"new"|"contacted"|"closed"; created_at:string };
+function InquiriesEditor() {
+  const [items, setItems] = useState<Inquiry[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState<string|null>(null);
+  useEffect(() => { let active=true; fetch("/api/inquiries", {cache:"no-store"}).then(async r => {const result=await r.json();if(!r.ok)throw new Error(result.error || "No se pudieron cargar las consultas.");if(active)setItems(result.data || []);}).catch(e => {if(active)setError(e instanceof Error?e.message:"No se pudieron cargar las consultas.");}).finally(() => {if(active)setLoading(false);});return () => {active=false;}; }, []);
+  async function update(item:Inquiry,status:Inquiry["status"]) {setBusy(item.id);setError("");try {const r=await fetch("/api/inquiries",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:item.id,status})});const result=await r.json();if(!r.ok)throw new Error(result.error || "No se pudo actualizar la consulta.");setItems(current=>current.map(entry=>entry.id===item.id?{...entry,status}:entry));}catch(e){setError(e instanceof Error?e.message:"No se pudo actualizar la consulta.");}finally{setBusy(null);}}
+  return <><div className="catalog-admin-header"><div><h2>Consultas de clientes</h2><p>Solicitudes enviadas desde el formulario del sitio.</p></div></div>{loading&&<p>Cargando consultas…</p>}{error&&<p className="login-notice" role="alert">{error}</p>}{!loading&&!error&&items.length===0&&<div className="admin-panel admin-empty"><FileImage size={35}/><h3>Aún no hay consultas</h3><p>Las nuevas solicitudes aparecerán aquí.</p></div>}{items.map(item=><article className="admin-panel" key={item.id}><div className="panel-heading"><div><h2>{item.name}</h2><p>{new Date(item.created_at).toLocaleString("es-GT")} · {item.service}</p></div></div><div className="admin-form"><p><strong>Teléfono:</strong> <a href={`tel:${item.phone}`}>{item.phone}</a></p><p><strong>Correo:</strong> <a href={`mailto:${item.email}`}>{item.email}</a></p><p><strong>Ubicación:</strong> {item.location}</p><p><strong>Mensaje:</strong> {item.message}</p><label>Estado<select value={item.status} disabled={busy===item.id} onChange={e=>void update(item,e.target.value as Inquiry["status"])}><option value="new">Nueva</option><option value="contacted">Contactada</option><option value="closed">Cerrada</option></select></label></div></article>)}</>;
+}
+
 export function Dashboard({ section = "home" }: { section?: Section }) {
-  const { data, reset } = useDemo();
+  const { data, ready } = useSite();
   const [menu, setMenu] = useState(false);
-  const [restore, setRestore] = useState(false);
   const current = navItems.find((i) => i.id === section)!;
   return (
     <div className={`dashboard ${menu ? "sidebar-open" : ""}`}>
@@ -1061,28 +1132,15 @@ export function Dashboard({ section = "home" }: { section?: Section }) {
           ))}
         </nav>
         <div className="sidebar-bottom">
-          <div className="sidebar-demo">
-            <span className="demo-pill">
-              <span />
-              MODO DEMOSTRACIÓN
-            </span>
-            <p>
-              El diseño de tu nueva web,
-              <br />
-              listo para explorar.
-            </p>
-            <button onClick={() => setRestore(true)}>
-              Restaurar mockup <ArrowRight size={14} />
-            </button>
-          </div>
+          <div className="sidebar-demo"><span className="demo-pill"><span />ADMINISTRACIÓN</span><p>Contenido de Maquirent y Llantra.</p></div>
           <Link href="/" target="_blank">
             <Globe size={18} />
             Ver sitio web <ArrowUpRight size={15} />
           </Link>
-          <Link href="/login">
+          <button type="button" onClick={async () => { await fetch("/api/auth/logout", { method: "POST" }); window.location.assign("/login"); }}>
             <LogOut size={18} />
-            Salir de la demostración
-          </Link>
+            Cerrar sesión
+          </button>
         </div>
       </aside>
       {menu && (
@@ -1113,7 +1171,7 @@ export function Dashboard({ section = "home" }: { section?: Section }) {
             </Link>
             <span className="admin-avatar">M</span>
             <span className="admin-user">
-              Equipo Maquirent<small>Demostración</small>
+              Equipo Maquirent<small>Administrador</small>
             </span>
           </div>
         </header>
@@ -1127,51 +1185,21 @@ export function Dashboard({ section = "home" }: { section?: Section }) {
             </div>
             <span className="local-badge">
               <span />
-              Vista local
+              {ready ? "Conectado" : "Sin datos"}
             </span>
           </div>
           {section === "home" && <Overview />}
           {section === "inicio" && <HomeEditor />}
           {section === "contacto" && <ContactEditor />}
           {section === "catalogo" && <CatalogEditor />}
+          {section === "llantas" && <LlantraEditor />}
+          {section === "consultas" && <InquiriesEditor />}
           <footer className="admin-footer">
             <span>Maquirent · Panel de administración</span>
-            <span>Propuesta visual / 2026</span>
+            <span>Panel privado / 2026</span>
           </footer>
         </main>
       </div>
-      {restore && (
-        <Modal
-          label="Restaurar mockup original"
-          onClose={() => setRestore(false)}
-        >
-          <div className="delete-confirm">
-            <Settings2 size={30} />
-            <h2>Restaurar el diseño original</h2>
-            <p>
-              Se reemplazarán las ediciones locales por los textos, fotografías
-              y productos iniciales del mockup.
-            </p>
-            <div className="modal-actions">
-              <button
-                className="button button-outline-dark"
-                onClick={() => setRestore(false)}
-              >
-                Cancelar
-              </button>
-              <button
-                className="button button-yellow"
-                onClick={() => {
-                  reset();
-                  setRestore(false);
-                }}
-              >
-                Restaurar mockup
-              </button>
-            </div>
-          </div>
-        </Modal>
-      )}
     </div>
   );
 }
