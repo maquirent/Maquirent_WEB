@@ -17,6 +17,7 @@ import {
 import { Header, Footer, Modal } from "./site";
 import { useSite, whatsappLink } from "./site-provider";
 import { pageEntrance, reveal } from "./animation";
+import { SpecificationsCarousel } from "./specifications-carousel";
 
 const heroEntrance = (delay = 0, x = -56) => ({
   initial: { opacity: 0, x },
@@ -196,34 +197,18 @@ export function Llantra() {
           </div>
         </section>
         {tire && (
-          <section className="llantra-spec-strip">
-            <div className="container">
-              <motion.div {...sectionEntrance(0)}>
-                <span>MARCA</span>
-                <strong>{tire.brand}</strong>
-              </motion.div>
-              <motion.div {...sectionEntrance(0.06)}>
-                <span>MODELO</span>
-                <strong>{tire.model}</strong>
-              </motion.div>
-              <motion.div {...sectionEntrance(0.12)}>
-                <span>MEDIDA</span>
-                <strong>{tire.size}</strong>
-              </motion.div>
-              <motion.div {...sectionEntrance(0.18)}>
-                <span>ÍNDICE DE CARGA</span>
-                <strong>{tire.loadIndex}</strong>
-              </motion.div>
-              <motion.div {...sectionEntrance(0.24)}>
-                <span>CLASIFICACIÓN</span>
-                <strong>{tire.plyRating}PR</strong>
-              </motion.div>
-              <motion.div {...sectionEntrance(0.3)}>
-                <span>APLICACIÓN</span>
-                <strong>{tire.usage}</strong>
-              </motion.div>
-            </div>
-          </section>
+          <SpecificationsCarousel
+            key={product.id}
+            label={`Especificaciones de ${product.name}`}
+            items={[
+              { label: "Marca", value: tire.brand },
+              { label: "Modelo", value: tire.model },
+              { label: "Medida", value: tire.size },
+              { label: "Índice de carga", value: tire.loadIndex },
+              { label: "Clasificación", value: `${tire.plyRating}PR` },
+              { label: "Aplicación", value: tire.usage },
+            ]}
+          />
         )}
         <section className="container section llantra-catalog" id="catalogo">
           <div className="section-heading">
