@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { SiteProvider } from "@/components/site-provider";
 import { publicSiteSnapshot } from "@/lib/site-repository";
 import "./globals.css";
+import "./motion.css";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: {

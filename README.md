@@ -1,6 +1,6 @@
 # Maquirent y Llantra
 
-Sitio público y panel privado en Next.js 16, TypeScript y Supabase. Incluye inicio, nosotros, productos de maquinaria y camiones, servicios, contacto y una página propia para la venta de llantas Llantra. El panel permite editar portada, datos de contacto, logo, redes, ubicaciones, catálogo, especificaciones y precios de llantas, además de atender consultas recibidas.
+Sitio público y panel privado en Next.js 16, TypeScript y Supabase. Incluye inicio, nosotros, productos de maquinaria y camiones, servicios, contacto y una página propia para la venta de llantas Llantra. El panel permite editar los títulos, textos y fotografías de cada página con vista previa en vivo, el tamaño de letra del sitio, los datos de contacto, logo, redes, ubicaciones, catálogo, fichas técnicas y precios de llantas, además de atender consultas recibidas.
 
 ## Preparación
 
@@ -47,6 +47,14 @@ npm run build
 ```
 
 Abre `http://127.0.0.1:3000`. El panel está en `/login`; `/dashboard` requiere una cuenta autorizada. La página de llantas está en `/llantas`. Las imágenes se suben a Supabase Storage (JPG, PNG o WebP, hasta 5 MB). El formulario de contacto guarda solicitudes en Supabase y el panel las muestra en `/dashboard/consultas`. Los cambios editoriales se guardan con control de revisión para evitar sobreescrituras entre administradores.
+
+## Contenido, letra y animaciones
+
+- **Páginas** (`/dashboard/paginas`): los campos se declaran en `src/lib/page-content.ts`. Para volver editable un texto nuevo, agrega un campo al registro y léelo con `text("clave")` en el componente; el formulario y la validación salen del mismo lugar. En la base solo se guardan los textos que difieren del original, dentro de `payload.content`. No requiere migración.
+- **Tamaño de letra** (`/dashboard/tipografia`): un tamaño general y cinco categorías (títulos, subtítulos, textos, etiquetas, botones y menú). Cada `font-size` del sitio se multiplica por su variable `--type-*`, calculada en `src/lib/typography.ts`. El panel conserva su propio tamaño. Al escribir CSS nuevo usa `calc(16px * var(--type-text))` en lugar de un tamaño fijo.
+- **Vista previa**: es la página real en un iframe que recibe el borrador por `postMessage` del mismo origen. Nada se publica hasta guardar.
+- **Llanta giratoria** (`src/components/rolling-tire.tsx`): hace rodar la banda de `aw002-render.png` con WebGL. Las constantes corresponden a la perspectiva de esa fotografía; otra imagen conserva la entrada y la flotación, sin giro. Sin WebGL se muestra la fotografía fija.
+- Todas las animaciones respetan la preferencia de movimiento reducido del sistema.
 
 ## Alcance de la publicación
 

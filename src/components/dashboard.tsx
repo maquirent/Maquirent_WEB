@@ -1,17 +1,17 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useState, type ChangeEvent, type ReactNode } from "react";
+import { useEffect, useState } from "react";
+import { motion, MotionConfig } from "framer-motion";
 import {
+  ALargeSmall,
   ArrowRight,
   ArrowUpRight,
-  Check,
   ChevronRight,
-  CircleHelp,
+  CircleDot,
   ExternalLink,
   FileImage,
   Globe,
-  Home,
-  ImagePlus,
+  Inbox,
   LayoutDashboard,
   LayoutTemplate,
   LogOut,
@@ -23,29 +23,23 @@ import {
   Plus,
   Save,
   Search,
-  Settings2,
   ShieldCheck,
   Trash2,
-  Upload,
-  X,
 } from "lucide-react";
-import {
-  categories,
-  type Product,
-  type Category,
-  type SiteData,
-} from "@/lib/data";
+import type { Category, Product } from "@/lib/data";
 import { useSite } from "./site-provider";
 import { Modal } from "./site";
-type Section = "home" | "inicio" | "contacto" | "catalogo" | "llantas" | "consultas";
+import { enter, ImageUpload, Panel, reveal, SaveBar } from "./dashboard-ui";
+import { MachineryFields } from "./machinery-fields";
+import { PagesEditor } from "./pages-editor";
+import { TypographyEditor } from "./typography-editor";
+
+const MotionLink = motion.create(Link);
+type Section = "home" | "paginas" | "tipografia" | "contacto" | "catalogo" | "llantas" | "consultas";
 const navItems = [
   { id: "home", href: "/dashboard", label: "Resumen", icon: LayoutDashboard },
-  {
-    id: "inicio",
-    href: "/dashboard/inicio",
-    label: "Página de inicio",
-    icon: LayoutTemplate,
-  },
+  { id: "paginas", href: "/dashboard/paginas", label: "Páginas", icon: LayoutTemplate },
+  { id: "tipografia", href: "/dashboard/tipografia", label: "Tamaño de letra", icon: ALargeSmall },
   {
     id: "contacto",
     href: "/dashboard/contacto",
@@ -58,139 +52,14 @@ const navItems = [
     label: "Catálogo",
     icon: Package,
   },
-  { id: "llantas", href: "/dashboard/llantas", label: "Llantra", icon: CircleHelp },
-  { id: "consultas", href: "/dashboard/consultas", label: "Consultas", icon: FileImage },
+  { id: "llantas", href: "/dashboard/llantas", label: "Llantra", icon: CircleDot },
+  { id: "consultas", href: "/dashboard/consultas", label: "Consultas", icon: Inbox },
 ];
-function ImageUpload({
-  value,
-  onChange,
-  label,
-}: {
-  value: string;
-  onChange: (value: string) => void;
-  label: string;
-}) {
-  const { notify } = useSite();
-  const [library, setLibrary] = useState(false);
-  const [uploading, setUploading] = useState(false);
-  async function select(e: ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    if (
-      !["image/jpeg", "image/png", "image/webp"].includes(file.type) ||
-      file.size > 5_242_880
-    ) {
-      notify("Selecciona una imagen JPG, PNG o WebP de hasta 5 MB.");
-      e.target.value = "";
-      return;
-    }
-    const form = new FormData();
-    form.set("file", file);
-    setUploading(true);
-    try {
-      const response = await fetch("/api/media", { method: "POST", body: form });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "No se pudo subir la imagen.");
-      onChange(result.url);
-      notify("Imagen subida. Guarda los cambios para publicarla.");
-    } catch (error) {
-      notify(error instanceof Error ? error.message : "No se pudo subir la imagen.");
-    } finally { setUploading(false); }
-    e.target.value = "";
-  }
-  return (
-    <div className="image-upload">
-      <div className="upload-preview">
-        {value ? (
-          <img src={value} alt={`Vista previa: ${label}`} />
-        ) : (
-          <FileImage size={40} />
-        )}
-      </div>
-      <div>
-        <strong>{label}</strong>
-        <p>JPG, PNG o WebP · Máximo 5 MB</p>
-        <label className="button button-small button-outline-dark upload-label">
-          <Upload size={15} />
-          {uploading ? "Subiendo imagen…" : "Cambiar imagen"}
-          <input
-            type="file"
-            accept="image/png,image/jpeg,image/webp"
-            disabled={uploading}
-            onChange={select}
-          />
-        </label>
-        <button
-          className="library-toggle"
-          type="button"
-          aria-expanded={library}
-          onClick={() => setLibrary(!library)}
-        >
-          Elegir de la biblioteca
-        </button>
-      </div>
-      {library && (
-        <div className="image-library" aria-label="Biblioteca de Maquirent">
-          {(label.toLowerCase().includes("logo")
-            ? ["logo.png"]
-            : [
-                "excavadora.jpg",
-                "volteo.jpg",
-                "lowboy.jpg",
-                "flota.jpg",
-                "cargador.jpg",
-                "mini.jpg",
-              ]
-          ).map((name, i) => (
-            <button
-              key={name}
-              type="button"
-              aria-label={`Usar fotografía ${i + 1}`}
-              onClick={() => {
-                onChange(`/images/${name}`);
-                setLibrary(false);
-              }}
-            >
-              <img
-                src={`/images/${name}`}
-                alt={`Fotografía ${i + 1} de la biblioteca`}
-              />
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
-function Panel({
-  title,
-  description,
-  children,
-  icon,
-}: {
-  title: string;
-  description?: string;
-  children: ReactNode;
-  icon?: ReactNode;
-}) {
-  return (
-    <section className="admin-panel">
-      <div className="panel-heading">
-        {icon && <span>{icon}</span>}
-        <div>
-          <h2>{title}</h2>
-          {description && <p>{description}</p>}
-        </div>
-      </div>
-      {children}
-    </section>
-  );
-}
 function Overview() {
   const { data } = useSite();
   return (
     <>
-      <div className="dashboard-welcome">
+      <motion.div className="dashboard-welcome" {...reveal(0, 18)}>
         <div>
           <span>TU SITIO, EN TUS MANOS</span>
           <h2>
@@ -207,14 +76,14 @@ function Overview() {
             Ver sitio web <ArrowUpRight size={17} />
           </Link>
         </div>
-        <img src="/images/excavadora.jpg" alt="Excavadora Maquirent" />
+        <motion.img src="/images/excavadora.jpg" alt="Excavadora Maquirent" initial={{ scale: 1.06 }} animate={{ scale: 1 }} transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }} />
         <div className="welcome-image-shade" />
         <span className="welcome-mark" aria-hidden="true">
           M / GT
         </span>
-      </div>
+      </motion.div>
       <div className="stats-grid">
-        <div>
+        <motion.div {...reveal(0.06, 18)}>
           <span className="stat-icon">
             <Package size={21} />
           </span>
@@ -226,8 +95,8 @@ function Overview() {
               sitio
             </p>
           </div>
-        </div>
-        <div>
+        </motion.div>
+        <motion.div {...reveal(0.13, 18)}>
           <span className="stat-icon">
             <LayoutTemplate size={21} />
           </span>
@@ -236,8 +105,8 @@ function Overview() {
             <strong>03</strong>
             <p>Maquinaria, camiones y llantas</p>
           </div>
-        </div>
-        <div>
+        </motion.div>
+        <motion.div {...reveal(0.2, 18)}>
           <span className="stat-icon">
             <MapPin size={21} />
           </span>
@@ -248,19 +117,25 @@ function Overview() {
             </strong>
             <p>Información para tus clientes</p>
           </div>
-        </div>
+        </motion.div>
       </div>
-      <div className="dashboard-section-title">
+      <motion.div className="dashboard-section-title" {...reveal(0, 14)}>
         <h2>¿Qué vamos a actualizar hoy?</h2>
         <span>Accesos rápidos</span>
-      </div>
+      </motion.div>
       <div className="quick-grid">
         {[
           {
             icon: LayoutTemplate,
-            title: "Página de inicio",
-            desc: "Actualiza el título, la descripción y la fotografía principal.",
-            href: "/dashboard/inicio",
+            title: "Páginas",
+            desc: "Cambia títulos, textos y fotografías de cada página, con vista previa.",
+            href: "/dashboard/paginas",
+          },
+          {
+            icon: ALargeSmall,
+            title: "Tamaño de letra",
+            desc: "Agranda o reduce la letra de todo el sitio o por categoría.",
+            href: "/dashboard/tipografia",
           },
           {
             icon: Phone,
@@ -275,19 +150,19 @@ function Overview() {
             href: "/dashboard/catalogo",
           },
           {
-            icon: CircleHelp,
+            icon: CircleDot,
             title: "Llantra",
-            desc: "Actualiza la marca, contacto y oferta de llantas.",
+            desc: "Actualiza el logo y los teléfonos de Llantra.",
             href: "/dashboard/llantas",
           },
           {
-            icon: FileImage,
+            icon: Inbox,
             title: "Consultas",
             desc: "Revisa las solicitudes recibidas desde el sitio.",
             href: "/dashboard/consultas",
           },
-        ].map((c) => (
-          <Link className="quick-card" href={c.href} key={c.href}>
+        ].map((c, index) => (
+          <MotionLink className="quick-card" href={c.href} key={c.href} {...reveal(index * 0.07, 18)} whileHover={{ y: -3 }}>
             <c.icon size={26} />
             <ArrowUpRight size={18} className="quick-arrow" />
             <h3>{c.title}</h3>
@@ -295,130 +170,11 @@ function Overview() {
             <span>
               Administrar <ArrowRight size={16} />
             </span>
-          </Link>
+          </MotionLink>
         ))}
       </div>
-      <div className="prototype-info"><ShieldCheck size={24} /><div><h3>Contenido conectado al sitio</h3><p>Los cambios guardados se muestran en la web pública. Revisa los datos antes de publicarlos.</p></div><span>ADMINISTRACIÓN</span></div>
+      <motion.div className="prototype-info" {...reveal(0, 14)}><ShieldCheck size={24} /><div><h3>Contenido conectado al sitio</h3><p>Los cambios guardados se muestran en la web pública. Revisa los datos antes de publicarlos.</p></div><span>ADMINISTRACIÓN</span></motion.div>
     </>
-  );
-}
-function HomeEditor() {
-  const { data, save } = useSite();
-  const [draft, setDraft] = useState(data.home);
-  useEffect(() => {
-    setDraft(data.home);
-  }, [data.home]);
-  return (
-    <form
-      onSubmit={async (e) => {
-        e.preventDefault();
-        await save({ ...data, home: draft });
-      }}
-    >
-      <div className="editor-columns">
-        <div>
-          <Panel
-            title="El primer vistazo a Maquirent"
-            description="Contenido del banner principal del sitio."
-            icon={<LayoutTemplate size={20} />}
-          >
-            <div className="admin-form">
-              <label>
-                Texto superior
-                <input
-                  value={draft.eyebrow}
-                  onChange={(e) =>
-                    setDraft({ ...draft, eyebrow: e.target.value })
-                  }
-                  maxLength={70}
-                  required
-                />
-              </label>
-              <label>
-                Título principal
-                <input
-                  value={draft.title}
-                  onChange={(e) =>
-                    setDraft({ ...draft, title: e.target.value })
-                  }
-                  maxLength={42}
-                  required
-                />
-              </label>
-              <label>
-                Frase destacada en amarillo
-                <input
-                  value={draft.accent}
-                  onChange={(e) =>
-                    setDraft({ ...draft, accent: e.target.value })
-                  }
-                  maxLength={42}
-                  required
-                />
-              </label>
-              <label>
-                Descripción
-                <textarea
-                  rows={4}
-                  value={draft.description}
-                  onChange={(e) =>
-                    setDraft({ ...draft, description: e.target.value })
-                  }
-                  maxLength={220}
-                  required
-                />
-              </label>
-            </div>
-          </Panel>
-          <Panel
-            title="Fotografía principal"
-            description="Elige una fotografía horizontal de tu maquinaria."
-            icon={<ImagePlus size={20} />}
-          >
-            <ImageUpload
-              label="Imagen del inicio"
-              value={draft.image}
-              onChange={(image) => setDraft({ ...draft, image })}
-            />
-          </Panel>
-        </div>
-        <aside className="editor-preview">
-          <span>VISTA PREVIA DEL BANNER</span>
-          <div
-            className="mini-hero"
-            style={{
-              backgroundImage: `linear-gradient(90deg,rgba(15,18,18,.92),rgba(15,18,18,.2)),url("${draft.image}")`,
-            }}
-          >
-            <small>{draft.eyebrow}</small>
-            <h2>
-              {draft.title}
-              <em>{draft.accent}</em>
-            </h2>
-            <p>{draft.description}</p>
-            <span className="mini-button">
-              Explorar catálogo <ArrowUpRight size={12} />
-            </span>
-          </div>
-          <p>
-            Los cambios guardados aparecerán en la página de inicio.
-          </p>
-          <Link href="/" target="_blank" className="text-link">
-            Abrir sitio completo <ExternalLink size={15} />
-          </Link>
-        </aside>
-      </div>
-      <div className="save-bar">
-        <span>
-          <CircleHelp size={16} />
-          Los cambios se publican al guardar.
-        </span>
-        <button className="button button-yellow" type="submit">
-          <Save size={17} />
-          Guardar cambios
-        </button>
-      </div>
-    </form>
   );
 }
 function ContactEditor() {
@@ -626,7 +382,7 @@ function ContactEditor() {
               Recomendamos un PNG con fondo transparente.
             </p>
           </Panel>
-          <div className="contact-preview">
+          <motion.div className="contact-preview" {...reveal(0.12, 18)}>
             <span>VISTA PREVIA DEL CONTACTO</span>
             <Phone size={25} />
             <h3>{draft.phone}</h3>
@@ -635,19 +391,10 @@ function ContactEditor() {
             <MapPin size={21} />
             <strong>{draft.locations[0]?.name}</strong>
             <p>{draft.locations[0]?.address}</p>
-          </div>
+          </motion.div>
         </aside>
       </div>
-      <div className="save-bar">
-        <span>
-          <CircleHelp size={16} />
-          Se actualizará la vista pública del sitio.
-        </span>
-        <button className="button button-yellow" type="submit">
-          <Save size={17} />
-          Guardar cambios
-        </button>
-      </div>
+      <SaveBar>Se actualizará la vista pública del sitio.</SaveBar>
     </form>
   );
 }
@@ -685,7 +432,7 @@ function CatalogEditor() {
   }
   return (
     <>
-      <div className="catalog-admin-header">
+      <motion.div className="catalog-admin-header" {...enter(0.08)}>
         <div>
           <h2>Tu catálogo, siempre al día.</h2>
           <p>Administra lo que tus clientes ven en el sitio web.</p>
@@ -694,8 +441,8 @@ function CatalogEditor() {
           <Plus size={18} />
           Agregar producto
         </button>
-      </div>
-      <div className="admin-panel catalog-table-panel">
+      </motion.div>
+      <motion.div className="admin-panel catalog-table-panel" {...reveal(0.12, 18)}>
         <div className="admin-catalog-toolbar">
           <div className="filter-tabs">
             {[{ id: "todos", name: "Todos" }, ...data.categories].map((c) => (
@@ -802,8 +549,8 @@ function CatalogEditor() {
           <span>{items.length} productos en esta vista</span>
           <span>3 categorías</span>
         </div>
-      </div>
-      <details className="category-admin-section">
+      </motion.div>
+      <motion.details className="category-admin-section" {...reveal(0, 18)}>
         <summary>
           <div>
             <LayoutTemplate size={20} />
@@ -831,8 +578,8 @@ function CatalogEditor() {
             </article>
           ))}
         </div>
-      </details>
-      <div className="prototype-info">
+      </motion.details>
+      <motion.div className="prototype-info" {...reveal(0, 14)}>
         <FileImage size={23} />
         <div>
           <h3>Un catálogo con información real</h3>
@@ -840,7 +587,7 @@ function CatalogEditor() {
             Edita las fotografías, datos y precios de cada producto. La ficha de AULICE AW002 incluye los datos proporcionados por Llantra.
           </p>
         </div>
-      </div>
+      </motion.div>
       {categoryEditing && (
         <Modal
           label="Editar apartado del catálogo"
@@ -983,6 +730,9 @@ function CatalogEditor() {
                   maxLength={400}
                 />
               </label>
+              {editing.category !== "llantas-de-trabajo" && (
+                <MachineryFields value={editing.machinery} onChange={(machinery) => setEditing({ ...editing, machinery })} />
+              )}
               {editing.category === "llantas-de-trabajo" && editing.tire && <>
                 <h3>Ficha técnica y precios de Llantra</h3>
                 {([
@@ -1074,19 +824,16 @@ function CatalogEditor() {
   );
 }
 function LlantraEditor() {
-  const { data, save, saving } = useSite();
+  const { data, save } = useSite();
   const [draft, setDraft] = useState(data.llantra);
   useEffect(() => setDraft(data.llantra), [data.llantra]);
-  return <form onSubmit={async e => { e.preventDefault(); await save({ ...data, llantra: draft }); }}>
-    <div className="editor-columns"><div><Panel title="Marca y contacto de Llantra" description="Esta información aparece en la página de venta de llantas." icon={<CircleHelp size={20}/> }><div className="admin-form">
+  return <form onSubmit={async e => { e.preventDefault(); await save({ ...data, llantra: { ...data.llantra, logo: draft.logo, phone: draft.phone, whatsapp: draft.whatsapp } }); }}>
+    <div className="editor-columns"><div><Panel title="Marca y contacto de Llantra" description="Esta información aparece en la página de venta de llantas." icon={<CircleDot size={20}/>}><div className="admin-form">
       <ImageUpload label="Logo de Llantra" value={draft.logo} onChange={logo => setDraft({ ...draft, logo })}/>
       <label>Teléfono<input value={draft.phone} onChange={e => setDraft({ ...draft, phone: e.target.value })} required maxLength={30}/></label>
       <label>WhatsApp con código de país, solo números<input value={draft.whatsapp} onChange={e => setDraft({ ...draft, whatsapp: e.target.value.replace(/\D/g, "") })} required pattern="[0-9]{8,15}"/></label>
-      <label>Título principal<input value={draft.headline} onChange={e => setDraft({ ...draft, headline: e.target.value })} required maxLength={100}/></label>
-      <label>Descripción<textarea value={draft.description} onChange={e => setDraft({ ...draft, description: e.target.value })} rows={4} required maxLength={500}/></label>
-      <label>Nota de precios<textarea value={draft.priceNote} onChange={e => setDraft({ ...draft, priceNote: e.target.value })} rows={3} required maxLength={300}/></label>
-    </div></Panel></div><aside className="editor-preview"><span>VISTA DEL PRODUCTO</span><img src={data.products.find(p => p.category === "llantas-de-trabajo")?.image} alt="Llanta del catálogo"/><p>Las especificaciones y los precios se editan desde el producto correspondiente en Catálogo.</p><Link href="/dashboard/catalogo" className="text-link">Editar llantas y precios <ArrowUpRight size={15}/></Link><Link href="/llantas" target="_blank" className="text-link">Abrir página Llantra <ExternalLink size={15}/></Link></aside></div>
-    <div className="save-bar"><span>Los cambios se publican al guardar.</span><button className="button button-yellow" type="submit" disabled={saving}><Save size={17}/>{saving ? "Guardando…" : "Guardar cambios"}</button></div>
+    </div></Panel></div><motion.aside className="editor-preview" {...reveal(0.12, 18)}><span>VISTA DEL PRODUCTO</span><img src={data.products.find(p => p.category === "llantas-de-trabajo")?.image} alt="Llanta del catálogo"/><p>Las especificaciones y los precios se editan desde el producto correspondiente en Catálogo.</p><Link href="/dashboard/paginas?pagina=llantas" className="text-link">Editar textos de la página <ArrowUpRight size={15}/></Link><Link href="/dashboard/catalogo" className="text-link">Editar llantas y precios <ArrowUpRight size={15}/></Link><Link href="/llantas" target="_blank" className="text-link">Abrir página Llantra <ExternalLink size={15}/></Link></motion.aside></div>
+    <SaveBar>Los cambios se publican al guardar.</SaveBar>
   </form>;
 }
 
@@ -1098,7 +845,30 @@ function InquiriesEditor() {
   const [busy, setBusy] = useState<string|null>(null);
   useEffect(() => { let active=true; fetch("/api/inquiries", {cache:"no-store"}).then(async r => {const result=await r.json();if(!r.ok)throw new Error(result.error || "No se pudieron cargar las consultas.");if(active)setItems(result.data || []);}).catch(e => {if(active)setError(e instanceof Error?e.message:"No se pudieron cargar las consultas.");}).finally(() => {if(active)setLoading(false);});return () => {active=false;}; }, []);
   async function update(item:Inquiry,status:Inquiry["status"]) {setBusy(item.id);setError("");try {const r=await fetch("/api/inquiries",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:item.id,status})});const result=await r.json();if(!r.ok)throw new Error(result.error || "No se pudo actualizar la consulta.");setItems(current=>current.map(entry=>entry.id===item.id?{...entry,status}:entry));}catch(e){setError(e instanceof Error?e.message:"No se pudo actualizar la consulta.");}finally{setBusy(null);}}
-  return <><div className="catalog-admin-header"><div><h2>Consultas de clientes</h2><p>Solicitudes enviadas desde el formulario del sitio.</p></div></div>{loading&&<p>Cargando consultas…</p>}{error&&<p className="login-notice" role="alert">{error}</p>}{!loading&&!error&&items.length===0&&<div className="admin-panel admin-empty"><FileImage size={35}/><h3>Aún no hay consultas</h3><p>Las nuevas solicitudes aparecerán aquí.</p></div>}{items.map(item=><article className="admin-panel" key={item.id}><div className="panel-heading"><div><h2>{item.name}</h2><p>{new Date(item.created_at).toLocaleString("es-GT")} · {item.service}</p></div></div><div className="admin-form"><p><strong>Teléfono:</strong> <a href={`tel:${item.phone}`}>{item.phone}</a></p><p><strong>Correo:</strong> <a href={`mailto:${item.email}`}>{item.email}</a></p><p><strong>Ubicación:</strong> {item.location}</p><p><strong>Mensaje:</strong> {item.message}</p><label>Estado<select value={item.status} disabled={busy===item.id} onChange={e=>void update(item,e.target.value as Inquiry["status"])}><option value="new">Nueva</option><option value="contacted">Contactada</option><option value="closed">Cerrada</option></select></label></div></article>)}</>;
+  return <>
+    <motion.div className="catalog-admin-header" {...enter(0.08)}>
+      <div><h2>Consultas de clientes</h2><p>Solicitudes enviadas desde el formulario del sitio.</p></div>
+    </motion.div>
+    {loading && <motion.p {...enter(0.12)}>Cargando consultas…</motion.p>}
+    {error && <p className="login-notice" role="alert">{error}</p>}
+    {!loading && !error && items.length === 0 && (
+      <motion.div className="admin-panel admin-empty" {...enter(0.12)}>
+        <FileImage size={35}/><h3>Aún no hay consultas</h3><p>Las nuevas solicitudes aparecerán aquí.</p>
+      </motion.div>
+    )}
+    {items.map((item, index) => (
+      <motion.article className="admin-panel" key={item.id} {...reveal(index * 0.05, 16)}>
+        <div className="panel-heading"><div><h2>{item.name}</h2><p>{new Date(item.created_at).toLocaleString("es-GT")} · {item.service}</p></div></div>
+        <div className="admin-form">
+          <p><strong>Teléfono:</strong> <a href={`tel:${item.phone}`}>{item.phone}</a></p>
+          <p><strong>Correo:</strong> <a href={`mailto:${item.email}`}>{item.email}</a></p>
+          <p><strong>Ubicación:</strong> {item.location}</p>
+          <p><strong>Mensaje:</strong> {item.message}</p>
+          <label>Estado<select value={item.status} disabled={busy === item.id} onChange={e => void update(item, e.target.value as Inquiry["status"])}><option value="new">Nueva</option><option value="contacted">Contactada</option><option value="closed">Cerrada</option></select></label>
+        </div>
+      </motion.article>
+    ))}
+  </>;
 }
 
 export function Dashboard({ section = "home" }: { section?: Section }) {
@@ -1106,8 +876,9 @@ export function Dashboard({ section = "home" }: { section?: Section }) {
   const [menu, setMenu] = useState(false);
   const current = navItems.find((i) => i.id === section)!;
   return (
+    <MotionConfig reducedMotion="user">
     <div className={`dashboard ${menu ? "sidebar-open" : ""}`}>
-      <aside className="admin-sidebar">
+      <motion.aside className="admin-sidebar" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.45 }}>
         <Link className="admin-logo" href="/dashboard">
           <img
             src={data.contact.logo}
@@ -1118,17 +889,18 @@ export function Dashboard({ section = "home" }: { section?: Section }) {
         </Link>
         <div className="sidebar-caption">PANEL DE ADMINISTRACIÓN</div>
         <nav aria-label="Navegación del panel">
-          {navItems.map((n) => (
-            <Link
+          {navItems.map((n, index) => (
+            <MotionLink
               href={n.href}
               key={n.id}
               className={section === n.id ? "active" : ""}
               onClick={() => setMenu(false)}
+              {...enter(0.08 + index * 0.045, 10)}
             >
               <n.icon size={19} />
               {n.label}
               {section === n.id && <ChevronRight size={14} />}
-            </Link>
+            </MotionLink>
           ))}
         </nav>
         <div className="sidebar-bottom">
@@ -1142,7 +914,7 @@ export function Dashboard({ section = "home" }: { section?: Section }) {
             Cerrar sesión
           </button>
         </div>
-      </aside>
+      </motion.aside>
       {menu && (
         <button
           className="sidebar-backdrop"
@@ -1151,7 +923,7 @@ export function Dashboard({ section = "home" }: { section?: Section }) {
         />
       )}
       <div className="admin-main">
-        <header className="admin-topbar">
+        <motion.header className="admin-topbar" {...enter(0.06, -12)}>
           <div>
             <button
               className="admin-menu-button icon-button"
@@ -1174,9 +946,9 @@ export function Dashboard({ section = "home" }: { section?: Section }) {
               Equipo Maquirent<small>Administrador</small>
             </span>
           </div>
-        </header>
+        </motion.header>
         <main className="admin-content">
-          <div className="admin-title">
+          <motion.div className="admin-title" {...enter(0.12)}>
             <div>
               <p>MAQUIRENT · GESTIÓN DEL SITIO</p>
               <h1>
@@ -1187,19 +959,21 @@ export function Dashboard({ section = "home" }: { section?: Section }) {
               <span />
               {ready ? "Conectado" : "Sin datos"}
             </span>
-          </div>
+          </motion.div>
           {section === "home" && <Overview />}
-          {section === "inicio" && <HomeEditor />}
+          {section === "paginas" && <PagesEditor />}
+          {section === "tipografia" && <TypographyEditor />}
           {section === "contacto" && <ContactEditor />}
           {section === "catalogo" && <CatalogEditor />}
           {section === "llantas" && <LlantraEditor />}
           {section === "consultas" && <InquiriesEditor />}
-          <footer className="admin-footer">
+          <motion.footer className="admin-footer" {...reveal(0, 10)}>
             <span>Maquirent · Panel de administración</span>
             <span>Panel privado / 2026</span>
-          </footer>
+          </motion.footer>
         </main>
       </div>
     </div>
+    </MotionConfig>
   );
 }

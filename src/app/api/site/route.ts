@@ -4,10 +4,11 @@ import { errorResponse, HttpError, jsonBody, sameOrigin } from "@/lib/http";
 import { serverClient, supabaseConfigured } from "@/lib/supabase/server";
 import { publicSiteSnapshot } from "@/lib/site-repository";
 import { siteSchema } from "@/lib/validation";
+import { withMachineryCatalog } from "@/lib/machinery-catalog";
 export async function GET() {
   if (supabaseConfigured()) {
     const { data, error } = await (await serverClient()).rpc("get_maquirent_site");
-    if (!error && data) return Response.json({...data,ready:true},{headers:{"Cache-Control":"private, no-store"}});
+    if (!error && data?.data) return Response.json({...data,data:withMachineryCatalog(data.data),ready:true},{headers:{"Cache-Control":"private, no-store"}});
   }
   return Response.json(await publicSiteSnapshot(),{headers:{"Cache-Control":"private, no-store"}});
 }

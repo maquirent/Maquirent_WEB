@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { motion, MotionConfig, useReducedMotion } from "framer-motion";
+import { motion, MotionConfig } from "framer-motion";
 import {
   ArrowDown,
   ArrowRight,
@@ -15,55 +15,22 @@ import {
   Phone,
 } from "lucide-react";
 import { Header, Footer, Modal } from "./site";
-import { useSite, whatsappLink } from "./site-provider";
-import { pageEntrance, reveal } from "./animation";
+import { useSite, useText, whatsappLink } from "./site-provider";
+import { cascade, cascadeItem, ease, pageEntrance, reveal } from "./animation";
+import { AnimatedNumber, RevealTitle } from "./motion-kit";
+import { TireStudio } from "./rolling-tire";
 import { SpecificationsCarousel } from "./specifications-carousel";
 
 const heroEntrance = (delay = 0, x = -56) => ({
   initial: { opacity: 0, x },
   animate: { opacity: 1, x: 0 },
-  transition: { duration: 1.1, delay, ease: [0.22, 1, 0.36, 1] as const },
+  transition: { duration: 1.1, delay, ease },
 });
 
 const sectionEntrance = (delay = 0, distance = 42) => ({
   ...reveal(delay, distance),
-  transition: { duration: 0.9, delay, ease: [0.22, 1, 0.36, 1] as const },
+  transition: { duration: 0.9, delay, ease },
 });
-
-function AnimatedTire({ src, alt }: { src: string; alt: string }) {
-  const reduceMotion = useReducedMotion();
-
-  return (
-    <motion.div
-      className="studio-product-frame"
-      initial={
-        reduceMotion
-          ? false
-          : { opacity: 0, x: 110, y: 48, rotate: -14, scale: 0.82 }
-      }
-      animate={{ opacity: 1, x: 0, y: 0, rotate: 0, scale: 1 }}
-      transition={{ duration: 1.35, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
-    >
-      <motion.img
-        className="studio-product"
-        src={src}
-        alt={alt}
-        fetchPriority="high"
-        initial={{ y: 0, rotate: -8 }}
-        animate={
-          reduceMotion
-            ? { y: 0, rotate: -8 }
-            : { y: [0, -14, 0], rotate: [-8, -4, -8] }
-        }
-        transition={
-          reduceMotion
-            ? { duration: 0 }
-            : { duration: 4.8, repeat: Infinity, ease: "easeInOut" }
-        }
-      />
-    </motion.div>
-  );
-}
 
 const money = (value: number) =>
   new Intl.NumberFormat("es-GT", {
@@ -74,6 +41,7 @@ const money = (value: number) =>
   }).format(value);
 export function Llantra() {
   const { data } = useSite();
+  const text = useText();
   const tires = data.products.filter(
     (p) => p.active && p.category === "llantas-de-trabajo" && p.tire,
   );
@@ -88,7 +56,25 @@ export function Llantra() {
       .filter((p) => p.from && quantity >= p.quantity)
       .sort((a, b) => b.quantity - a.quantity)[0];
   const from = tire ? Math.min(...tire.pricing.map((p) => p.unitPrice)) : null;
+  // Sin saltos escritos en el panel, cada oración ocupa su propia línea.
+  const headline = data.llantra.headline.includes("\n") ? data.llantra.headline : data.llantra.headline.replace(/([.!?])\s+/g, "$1\n");
   const image = product?.image;
+  const kilograms = (value?: number) => value && `${value.toLocaleString("es-GT")} kg por llanta`;
+  const specifications = (tire ? [
+    ["Marca", tire.brand],
+    ["Modelo", tire.model],
+    ["Medida", tire.size || "Consulta la medida disponible"],
+    ["Índice de carga", tire.loadIndex],
+    ["Clasificación de capas", `${tire.plyRating}PR`],
+    ["Uso", tire.usage],
+    ["Condición", "Nueva"],
+    ["Construcción", tire.construction],
+    ["Carga sencilla", kilograms(tire.loadCapacitySingleKg)],
+    ["Carga dual", kilograms(tire.loadCapacityDualKg)],
+    ["Índice de velocidad", tire.speedIndex && `${tire.speedIndex}${tire.speedLimitKmh ? ` · hasta ${tire.speedLimitKmh} km/h` : ""}`],
+    ["Profundidad de banda", tire.treadDepthMm && `${tire.treadDepthMm} mm`],
+    ["Aplicaciones", tire.applications],
+  ] : []).filter((row): row is [string, string] => Boolean(row[1]));
   const quote = whatsappLink(
     data.llantra.whatsapp,
     product
@@ -99,7 +85,7 @@ export function Llantra() {
     <MotionConfig reducedMotion="user">
       <Header active="llantas" />
       <motion.main id="main" className="llantra-page" {...pageEntrance}>
-        <section className="llantra-hero">
+        <section className="llantra-hero" data-section="llantas.hero">
           <div className="container">
             <motion.div className="breadcrumb" {...reveal(0, 14)}>
               <Link href="/">Inicio</Link>
@@ -121,11 +107,9 @@ export function Llantra() {
                 </motion.div>
                 <motion.p className="eyebrow" {...heroEntrance(0.14)}>
                   <span />
-                  UNA EMPRESA DE MAQUIRENT
+                  {text("llantas.hero.eyebrow")}
                 </motion.p>
-                <motion.h1 {...heroEntrance(0.24, -72)}>
-                  {data.llantra.headline}
-                </motion.h1>
+                <RevealTitle as="h1" lines={headline} delay={0.25} />
                 <motion.p className="llantra-intro" {...heroEntrance(0.36)}>
                   {data.llantra.description}
                 </motion.p>
@@ -134,7 +118,7 @@ export function Llantra() {
                   {...heroEntrance(0.48)}
                 >
                   <a href="#catalogo" className="button button-yellow">
-                    Conocer la llanta <ArrowDown size={17} />
+                    {text("llantas.hero.button")} <ArrowDown size={19} />
                   </a>
                   <a
                     href={`tel:${data.llantra.phone.replace(/[^+\d]/g, "")}`}
@@ -144,37 +128,28 @@ export function Llantra() {
                     {data.llantra.phone}
                   </a>
                 </motion.div>
-                <motion.div
-                  className="llantra-hero-foot"
-                  {...heroEntrance(0.58, -28)}
-                >
-                  <CircleDot size={18} />
-                  <span>Llantas nuevas · Uso comercial · Guatemala</span>
-                </motion.div>
+                {text("llantas.hero.note") && (
+                  <motion.div
+                    className="llantra-hero-foot"
+                    {...heroEntrance(0.58, -28)}
+                  >
+                    <CircleDot size={20} />
+                    <span>{text("llantas.hero.note")}</span>
+                  </motion.div>
+                )}
               </div>
-              <div className="tire-studio">
-                <div className="tire-orbit" aria-hidden="true" />
-                <motion.span
-                  className="studio-model"
-                  aria-hidden="true"
-                  {...heroEntrance(0.2, 56)}
-                >
-                  {tire?.model || "LLANTRA"}
-                </motion.span>
-                <span className="studio-topline">
-                  EL TRABAJO EMPIEZA DESDE EL SUELO.
-                </span>
-                {image && (
-                  <AnimatedTire
-                    key={image}
-                    src={image}
-                    alt={`Visualización ilustrativa de ${product?.name}`}
-                  />
+              <TireStudio
+                src={image}
+                alt={`Visualización ilustrativa de ${product?.name}`}
+                model={tire?.model || "LLANTRA"}
+              >
+                {text("llantas.hero.topline") && (
+                  <span className="studio-topline">{text("llantas.hero.topline")}</span>
                 )}
                 {from !== null && (
                   <motion.div
                     className="studio-price"
-                    {...heroEntrance(0.75, 42)}
+                    {...heroEntrance(1.15, 42)}
                   >
                     <span>DESDE / POR LLANTA</span>
                     <strong>{money(from)}</strong>
@@ -192,7 +167,7 @@ export function Llantra() {
                     </button>
                   )}
                 </div>
-              </div>
+              </TireStudio>
             </div>
           </div>
         </section>
@@ -210,25 +185,20 @@ export function Llantra() {
             ]}
           />
         )}
-        <section className="container section llantra-catalog" id="catalogo">
+        <section className="container section llantra-catalog" id="catalogo" data-section="llantas.catalog">
           <div className="section-heading">
             <motion.div {...sectionEntrance()}>
               <p className="eyebrow">
                 <span />
-                ELIGE TU PRÓXIMO RECORRIDO
+                {text("llantas.catalog.eyebrow")}
               </p>
-              <h2>
-                CONOCE CADA DETALLE.
-                <br />
-                COTIZA CON CONFIANZA.
-              </h2>
+              <RevealTitle lines={text("llantas.catalog.title")} />
             </motion.div>
             <motion.p
-              className="llantra-section-description"
+              className="llantra-section-description multiline"
               {...sectionEntrance(0.12)}
             >
-              Información clara sobre tu llanta,
-              <br />y una cotización según lo que necesitas.
+              {text("llantas.catalog.description")}
             </motion.p>
           </div>
           {product && tire ? (
@@ -245,85 +215,13 @@ export function Llantra() {
                     </h3>
                     <p>{product.description}</p>
                   </motion.div>
-                  <motion.dl
-                    className="tire-spec-table"
-                    {...sectionEntrance(0.14, 16)}
-                  >
-                    <div>
-                      <dt>Marca</dt>
-                      <dd>{tire.brand}</dd>
-                    </div>
-                    <div>
-                      <dt>Modelo</dt>
-                      <dd>{tire.model}</dd>
-                    </div>
-                    <div>
-                      <dt>Medida</dt>
-                      <dd>{tire.size || "Consulta la medida disponible"}</dd>
-                    </div>
-                    <div>
-                      <dt>Índice de carga</dt>
-                      <dd>{tire.loadIndex}</dd>
-                    </div>
-                    <div>
-                      <dt>Clasificación de capas</dt>
-                      <dd>{tire.plyRating}PR</dd>
-                    </div>
-                    <div>
-                      <dt>Uso</dt>
-                      <dd>{tire.usage}</dd>
-                    </div>
-                    <div>
-                      <dt>Condición</dt>
-                      <dd>Nueva</dd>
-                    </div>
-                    {tire.construction && (
-                      <div>
-                        <dt>Construcción</dt>
-                        <dd>{tire.construction}</dd>
-                      </div>
-                    )}
-                    {tire.loadCapacitySingleKg && (
-                      <div>
-                        <dt>Carga sencilla</dt>
-                        <dd>
-                          {tire.loadCapacitySingleKg.toLocaleString("es-GT")} kg
-                          por llanta
-                        </dd>
-                      </div>
-                    )}
-                    {tire.loadCapacityDualKg && (
-                      <div>
-                        <dt>Carga dual</dt>
-                        <dd>
-                          {tire.loadCapacityDualKg.toLocaleString("es-GT")} kg
-                          por llanta
-                        </dd>
-                      </div>
-                    )}
-                    {tire.speedIndex && (
-                      <div>
-                        <dt>Índice de velocidad</dt>
-                        <dd>
-                          {tire.speedIndex}
-                          {tire.speedLimitKmh
-                            ? ` · hasta ${tire.speedLimitKmh} km/h`
-                            : ""}
-                        </dd>
-                      </div>
-                    )}
-                    {tire.treadDepthMm && (
-                      <div>
-                        <dt>Profundidad de banda</dt>
-                        <dd>{tire.treadDepthMm} mm</dd>
-                      </div>
-                    )}
-                    {tire.applications && (
-                      <div>
-                        <dt>Aplicaciones</dt>
-                        <dd>{tire.applications}</dd>
-                      </div>
-                    )}
+                  <motion.dl className="tire-spec-table" {...cascade(0.05, 0.1)}>
+                    {specifications.map(([label, value]) => (
+                      <motion.div key={label} {...cascadeItem}>
+                        <dt>{label}</dt>
+                        <dd>{value}</dd>
+                      </motion.div>
+                    ))}
                   </motion.dl>
                   <button
                     className="text-link"
@@ -332,19 +230,14 @@ export function Llantra() {
                     <FileText size={16} />
                     Ver pieza comercial original <ArrowUpRight size={16} />
                   </button>
-                  <p className="tire-spec-note">
-                    Datos según la ficha proporcionada por Llantra. Confirma
-                    compatibilidad, lote y disponibilidad con un asesor.
-                  </p>
+                  {text("llantas.catalog.note") && (
+                    <p className="tire-spec-note">{text("llantas.catalog.note")}</p>
+                  )}
                 </motion.div>
                 <motion.div className="tire-quote" {...sectionEntrance(0.12)}>
                   <div className="quote-heading">
-                    <span>PRECIO SEGÚN CANTIDAD</span>
-                    <h3>
-                      MÁS LLANTAS.
-                      <br />
-                      MEJOR PRECIO.
-                    </h3>
+                    <span>{text("llantas.quote.kicker")}</span>
+                    <RevealTitle as="h3" lines={text("llantas.quote.title")} />
                     <p>Precios por llanta · IVA incluido</p>
                   </div>
                   <div
@@ -360,6 +253,9 @@ export function Llantra() {
                         aria-pressed={tier?.quantity === p.quantity}
                         onClick={() => setQuantity(p.quantity)}
                       >
+                        {tier?.quantity === p.quantity && (
+                          <motion.i layoutId="tier" aria-hidden="true" transition={{ duration: 0.45, ease }} />
+                        )}
                         <span>
                           {p.quantity}
                           {p.from ? " o más" : ""} llantas
@@ -399,7 +295,7 @@ export function Llantra() {
                     <span>
                       Total de referencia
                       <strong>
-                        {tier ? money(tier.unitPrice * quantity) : "Consultar"}
+                        {tier ? <AnimatedNumber value={tier.unitPrice * quantity} format={money} /> : "Consultar"}
                       </strong>
                     </span>
                     <small>
@@ -416,7 +312,7 @@ export function Llantra() {
                     rel="noreferrer"
                   >
                     <MessageCircle size={18} />
-                    Cotizar con Llantra <ArrowUpRight size={18} />
+                    {text("llantas.quote.button")} <ArrowUpRight size={20} />
                   </a>
                   <p className="quote-note">{data.llantra.priceNote}</p>
                 </motion.div>
@@ -456,15 +352,11 @@ export function Llantra() {
             </motion.div>
           )}
         </section>
-        <section className="llantra-contact-band">
+        <section className="llantra-contact-band" data-section="llantas.contact">
           <motion.div className="container" {...sectionEntrance()}>
             <div>
-              <span>LLANTRA · UNA EMPRESA DE MAQUIRENT</span>
-              <h2>
-                QUE NADA DETENGA
-                <br />
-                TU SIGUIENTE RECORRIDO.
-              </h2>
+              <span>{text("llantas.contact.kicker")}</span>
+              <RevealTitle lines={text("llantas.contact.title")} />
             </div>
             <div>
               <a
@@ -473,7 +365,7 @@ export function Llantra() {
                 target="_blank"
                 rel="noreferrer"
               >
-                Hablemos de tus llantas <MessageCircle size={18} />
+                {text("llantas.contact.button")} <MessageCircle size={20} />
               </a>
               <a
                 className="llantra-contact-number"

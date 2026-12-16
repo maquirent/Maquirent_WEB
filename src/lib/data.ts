@@ -1,3 +1,7 @@
+import { machineryProducts, type Machinery } from "./machinery-catalog";
+import type { ContentOverrides } from "./page-content";
+import type { Typography } from "./typography";
+
 export const categories = [
   {
     id: "maquinaria-pesada",
@@ -32,6 +36,7 @@ export type Product = {
   description: string;
   active: boolean;
   featured: boolean;
+  machinery?: Machinery;
   tire?: {
     brand: string;
     model: string;
@@ -59,6 +64,7 @@ export type Location = {
   embed?: string;
 };
 export type SiteData = {
+  catalogVersion?: number;
   home: {
     eyebrow: string;
     title: string;
@@ -86,8 +92,12 @@ export type SiteData = {
     description: string;
     priceNote: string;
   };
+  /** Textos e imágenes de las páginas que difieren del original. Ver page-content.ts. */
+  content?: ContentOverrides;
+  typography?: Typography;
 };
 export const initialData: SiteData = {
+  catalogVersion: 1,
   categories,
   llantra: {
     logo: "/images/llantra/logo-llantra.png",
@@ -156,26 +166,7 @@ export const initialData: SiteData = {
         ],
       },
     },
-    {
-      id: "excavadora",
-      name: "Excavadora",
-      category: "maquinaria-pesada",
-      image: "/images/hyundai.jpg",
-      description:
-        "Equipo para excavación y movimiento de tierra. Consulta el modelo y las condiciones para tu proyecto.",
-      active: true,
-      featured: true,
-    },
-    {
-      id: "cargador-frontal",
-      name: "Cargador frontal",
-      category: "maquinaria-pesada",
-      image: "/images/cargador.jpg",
-      description:
-        "Carga y manejo de materiales en obra. Consulta las opciones de equipo y disponibilidad.",
-      active: true,
-      featured: true,
-    },
+    ...machineryProducts,
     {
       id: "camion-volteo",
       name: "Camión de volteo",
@@ -198,32 +189,3 @@ export const initialData: SiteData = {
     },
   ],
 };
-export const services = [
-  {
-    id: "maquinaria-en-renta",
-    number: "01",
-    title: "Maquinaria en renta",
-    description:
-      "El equipo adecuado para cada etapa de tu obra. Cuéntanos qué necesitas y revisemos las opciones de renta.",
-    image: "/images/excavadora.jpg",
-    tag: "FUERZA PARA CONSTRUIR",
-  },
-  {
-    id: "traslados",
-    number: "02",
-    title: "Traslado de maquinaria",
-    description:
-      "Coordinación de traslados en lowboy. Comparte el origen, el destino y los detalles del equipo a transportar.",
-    image: "/images/lowboy.jpg",
-    tag: "TU EQUIPO EN MOVIMIENTO",
-  },
-  {
-    id: "traslado-de-materiales",
-    number: "03",
-    title: "Traslado de materiales",
-    description:
-      "Soluciones de transporte para el movimiento de materiales. Consultemos la ruta, el volumen y tu fecha de trabajo.",
-    image: "/images/flota.jpg",
-    tag: "CONECTAMOS TU OBRA",
-  },
-];

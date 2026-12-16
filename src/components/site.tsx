@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { motion, MotionConfig } from "framer-motion";
+import { AnimatePresence, motion, MotionConfig, useMotionValueEvent, useScroll, useTransform } from "framer-motion";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -23,11 +23,15 @@ import {
   X,
   CircleDot,
   Search,
+  FileText,
 } from "lucide-react";
 import { Facebook, Instagram } from "./social-icons";
-import { categories, services, type Product } from "@/lib/data";
-import { useSite, whatsappLink } from "./site-provider";
-import { pageEntrance, reveal } from "./animation";
+import type { Product } from "@/lib/data";
+import { siteServices } from "@/lib/page-content";
+import type { MachineryMode } from "@/lib/machinery-catalog";
+import { useSite, useText, whatsappLink } from "./site-provider";
+import { cascade, cascadeItem, ease, pageEntrance, reveal } from "./animation";
+import { ImageReveal, Parallax, RevealTitle, ScrollProgress, useCalmMotion } from "./motion-kit";
 
 const MotionLink = motion.create(Link);
 
@@ -52,6 +56,11 @@ export function ArrowButton({
 }
 export function Header({ active }: { active: string }) {
   const { data } = useSite();
+  const text = useText();
+  const services = siteServices(data);
+  const [scrolled, setScrolled] = useState(false);
+  const { scrollY } = useScroll();
+  useMotionValueEvent(scrollY, "change", (value) => setScrolled((current) => value > (current ? 30 : 90)));
   const [open, setOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<"productos" | "servicios" | null>(null);
   const headerRef = useRef<HTMLElement>(null);
@@ -104,21 +113,21 @@ export function Header({ active }: { active: string }) {
       <div className="topbar">
         <div className="container topbar-inner">
           <span>
-            <MapPin size={13} /> Guatemala · Maquinaria y transporte en renta
+            <MapPin size={15} /> {text("header.tagline")}
           </span>
           <div>
             <a href={`tel:${data.contact.phone.replace(/[^+\d]/g, "")}`}>
-              <Phone size={12} />
+              <Phone size={14} />
               {data.contact.phone}
             </a>
             <span className="topbar-email">
-              <Mail size={13} />
+              <Mail size={15} />
               {data.contact.email}
             </span>
           </div>
         </div>
       </div>
-      <header ref={headerRef} className="site-header">
+      <header ref={headerRef} className={`site-header ${scrolled ? "is-scrolled" : ""}`}>
         <div className="container nav-inner">
           <Link href="/" aria-label="Maquirent, inicio" className="logo-link">
             <img
@@ -175,6 +184,12 @@ export function Header({ active }: { active: string }) {
                 <Link href="/productos">
                   Ver todo el catálogo <ArrowUpRight size={14} />
                 </Link>
+                <Link href="/productos/maquinaria-en-renta">
+                  Maquinaria en renta <ChevronRight size={14} />
+                </Link>
+                <Link href="/productos/maquinaria-en-venta">
+                  Maquinaria en venta <ChevronRight size={14} />
+                </Link>
                 {data.categories.map((c) => (
                   <Link key={c.id} href={c.id === "llantas-de-trabajo" ? "/llantas" : `/productos/${c.id}`}>
                     {c.name}
@@ -198,7 +213,7 @@ export function Header({ active }: { active: string }) {
                   Todos los servicios <ArrowUpRight size={14} />
                 </Link>
                 {services.map((s) => (
-                  <Link key={s.id} href={`/servicios#${s.id}`}>
+                  <Link key={s.id} href={s.id === "maquinaria-en-renta" ? "/productos/maquinaria-en-renta" : `/servicios#${s.id}`}>
                     {s.title}
                     <ChevronRight size={14} />
                   </Link>
@@ -222,30 +237,28 @@ export function Header({ active }: { active: string }) {
             >
               <UserRound size={20} />
             </Link>
-            <ArrowButton href="/contacto">Cotizar proyecto</ArrowButton>
+            <ArrowButton href="/contacto">{text("header.button")}</ArrowButton>
           </div>
         </div>
+        <ScrollProgress />
       </header>
     </>
   );
 }
 export function Footer() {
   const { data } = useSite();
+  const text = useText();
   return (
-    <footer className="site-footer">
-      <div className="container footer-grid">
-        <div className="footer-brand">
+    <footer className="site-footer" data-section="footer">
+      <motion.div className="container footer-grid" {...cascade(0.12)}>
+        <motion.div className="footer-brand" {...cascadeItem}>
           <img
             src={data.contact.logo}
             alt="Maquirent"
             width="175"
             height="99"
           />
-          <p>
-            La fuerza detrás de tu proyecto.
-            <br />
-            Maquinaria y transporte en Guatemala.
-          </p>
+          <p className="multiline">{text("footer.tagline")}</p>
           <div className="social-links">
             <a
               href={data.contact.facebook}
@@ -264,9 +277,9 @@ export function Footer() {
               <Instagram size={18} />
             </a>
           </div>
-        </div>
-        <div className="footer-contact">
-          <h3>Hablemos de tu proyecto</h3>
+        </motion.div>
+        <motion.div className="footer-contact" {...cascadeItem}>
+          <h3>{text("footer.title")}</h3>
           <a href={`tel:${data.contact.phone.replace(/[^+\d]/g, "")}`}>
             <Phone size={15} />
             {data.contact.phone}
@@ -284,12 +297,12 @@ export function Footer() {
             href={whatsappLink(data.contact.whatsapp)}
             target="_blank"
           >
-            Escríbenos por WhatsApp <ArrowUpRight size={15} />
+            {text("footer.whatsapp")} <ArrowUpRight size={17} />
           </Link>
-        </div>
-      </div>
+        </motion.div>
+      </motion.div>
       <div className="container footer-bottom">
-        <span>© 2026 Maquirent. Todos los derechos reservados.</span>
+        <span>{text("footer.copyright")}</span>
         <span className="footer-prototype">
           <Link href="/login">
             Acceso de la empresa <ArrowUpRight size={12} />
@@ -308,111 +321,112 @@ function Eyebrow({
 }) {
   return (
     <motion.p className={`eyebrow ${light ? "eyebrow-light" : ""}`} {...reveal()}>
-      <span />
+      <motion.span initial={{ scaleX: 0 }} whileInView={{ scaleX: 1 }} viewport={{ once: true }} transition={{ duration: 0.7, delay: 0.15, ease }} />
       {children}
     </motion.p>
   );
 }
 function Hero() {
   const { data } = useSite();
+  const text = useText();
+  const ref = useRef<HTMLElement>(null);
+  const calm = useCalmMotion();
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
+  const photoY = useTransform(scrollYProgress, [0, 1], ["0%", "16%"]);
+  const copyY = useTransform(scrollYProgress, [0, 1], [0, -70]);
+  const copyOpacity = useTransform(scrollYProgress, [0, 0.75], [1, 0]);
   return (
-    <section className="hero">
-      <motion.img
-        className="hero-photo"
-        src={data.home.image}
-        alt="Excavadora y camión de volteo de Maquirent trabajando en Guatemala"
-        fetchPriority="high"
-        initial={{ opacity: 0.45, scale: 1.07 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 1.25, ease: [0.22, 1, 0.36, 1] }}
-      />
+    <section className="hero" ref={ref} data-section="home.hero">
+      <motion.div className="hero-photo" style={{ y: calm ? 0 : photoY }}>
+        <motion.img
+          key={data.home.image}
+          src={data.home.image}
+          alt="Maquinaria de Maquirent trabajando en Guatemala"
+          fetchPriority="high"
+          initial={{ opacity: 0.45, scale: 1.14 }}
+          animate={{ opacity: 1, scale: 1.03 }}
+          transition={{ duration: 2.4, ease }}
+        />
+      </motion.div>
       <div className="hero-shade" />
-      <div className="hero-grid" aria-hidden="true" />
-      <div className="container hero-content">
+      <div className="hero-grid" aria-hidden="true">
+        {[0, 1].map((line) => (
+          <motion.span key={line} initial={{ scaleY: 0 }} animate={{ scaleY: 1 }} transition={{ duration: 1.4, delay: 0.3 + line * 0.15, ease }} />
+        ))}
+      </div>
+      <motion.div className="hero-beam" aria-hidden="true" initial={{ x: "-130%" }} animate={{ x: "130%" }} transition={{ duration: 1.5, delay: 0.1, ease: "easeInOut" }} />
+      <motion.div className="container hero-content" style={{ y: calm ? 0 : copyY, opacity: calm ? 1 : copyOpacity }}>
         <Eyebrow light>{data.home.eyebrow}</Eyebrow>
-        <motion.h1 {...reveal(0.12, 42)}>
-          {data.home.title}
-          <br />
-          <em>{data.home.accent}</em>
-        </motion.h1>
-        <motion.p className="hero-description" {...reveal(0.22)}>{data.home.description}</motion.p>
-        <motion.div className="hero-buttons" {...reveal(0.32)}>
-          <ArrowButton href="/productos">Explorar catálogo</ArrowButton>
+        <RevealTitle as="h1" lines={data.home.title} accent={data.home.accent} delay={0.15} />
+        <motion.p className="hero-description" {...reveal(0.5)}>{data.home.description}</motion.p>
+        <motion.div className="hero-buttons" {...reveal(0.62)}>
+          <ArrowButton href="/productos">{text("home.hero.primary")}</ArrowButton>
           <Link className="hero-service-link" href="/servicios">
             <span>
-              <ArrowRight size={18} />
+              <ArrowRight size={19} />
             </span>
-            Conoce nuestros servicios
+            {text("home.hero.secondary")}
           </Link>
         </motion.div>
-        <motion.div className="hero-note" {...reveal(0.42, 14)}>
-          <span className="status-dot" />
-          Equipo, transporte y un mismo aliado.
-        </motion.div>
-      </div>
-      <div className="hero-caption">
-        <span>EN EL TERRENO. CONTIGO.</span>
+        {text("home.hero.note") && (
+          <motion.div className="hero-note" {...reveal(0.74, 14)}>
+            <span className="status-dot" />
+            {text("home.hero.note")}
+          </motion.div>
+        )}
+      </motion.div>
+      <motion.div className="hero-caption" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1, duration: 0.8 }}>
+        {text("home.hero.caption") && <span>{text("home.hero.caption")}</span>}
         <span>
-          MAQUIRENT / GT <MoveUpRight size={20} />
+          MAQUIRENT / GT <MoveUpRight size={22} />
         </span>
-      </div>
-      <a
-        href="#soluciones"
-        className="hero-scroll"
-        aria-label="Explorar soluciones"
-      >
-        EXPLORA <span>↓</span>
+      </motion.div>
+      <a href="#soluciones" className="hero-scroll" aria-label="Explorar soluciones">
+        EXPLORA <span aria-hidden="true" />
       </a>
     </section>
   );
 }
 function SolutionsStrip() {
+  const text = useText();
   return (
-    <section id="soluciones" className="solutions-strip">
-      <div className="container solutions-inner">
-        <motion.div className="solutions-intro" {...reveal()}>
-          <span>TODO EMPIEZA CON</span>
-          <strong>EL EQUIPO CORRECTO.</strong>
+    <section id="soluciones" className="solutions-strip" data-section="home.strip">
+      <motion.div className="container solutions-inner" {...cascade(0.1)}>
+        <motion.div className="solutions-intro" {...cascadeItem}>
+          <span>{text("home.strip.kicker")}</span>
+          <strong>{text("home.strip.title")}</strong>
         </motion.div>
-        <MotionLink href="/productos/maquinaria-pesada" {...reveal(0.08)}>
-          <HardHat />
-          <div>
-            <strong>Maquinaria pesada</strong>
-            <span>Potencia para tu obra</span>
-          </div>
-          <ArrowUpRight size={18} />
-        </MotionLink>
-        <MotionLink href="/productos/camiones-de-volteo" {...reveal(0.16)}>
-          <Truck />
-          <div>
-            <strong>Camiones de volteo</strong>
-            <span>Movemos tu proyecto</span>
-          </div>
-          <ArrowUpRight size={18} />
-        </MotionLink>
-        <MotionLink href="/llantas" {...reveal(0.24)}>
-          <CircleDot />
-          <div>
-            <strong>Llantas de trabajo</strong>
-            <span>Soporte para avanzar</span>
-          </div>
-          <ArrowUpRight size={18} />
-        </MotionLink>
-      </div>
+        {[
+          { icon: HardHat, href: "/productos/maquinaria-pesada" },
+          { icon: Truck, href: "/productos/camiones-de-volteo" },
+          { icon: CircleDot, href: "/llantas" },
+        ].map((item, index) => (
+          <MotionLink href={item.href} key={item.href} {...cascadeItem}>
+            <item.icon />
+            <div>
+              <strong>{text(`home.strip.${index + 1}.title`)}</strong>
+              <span>{text(`home.strip.${index + 1}.text`)}</span>
+            </div>
+            <ArrowUpRight size={20} />
+          </MotionLink>
+        ))}
+      </motion.div>
     </section>
   );
 }
 function CategoryCards() {
   const { data } = useSite();
   return (
-    <div className="category-grid">
+    <motion.div className="category-grid" {...cascade(0.13)}>
       {data.categories.map((c, i) => (
         <MotionLink
           className={`category-card category-${i}`}
           href={c.id === "llantas-de-trabajo" ? "/llantas" : `/productos/${c.id}`}
           key={c.id}
-          {...reveal(i * 0.1)}
-          whileHover={{ y: -5 }}
+          variants={{
+            hidden: { opacity: 0, y: 70, clipPath: "inset(18% 0% 0% 0%)" },
+            visible: { opacity: 1, y: 0, clipPath: "inset(0% 0% 0% 0%)", transition: { duration: 0.95, ease } },
+          }}
         >
           <img
             src={c.image || "/images/llanta-referencia.png"}
@@ -432,34 +446,27 @@ function CategoryCards() {
               <p>{c.description}</p>
             </div>
             <span className="square-arrow">
-              <ArrowUpRight size={22} />
+              <ArrowUpRight size={24} />
             </span>
           </div>
         </MotionLink>
       ))}
-    </div>
+    </motion.div>
   );
 }
 function CatalogIntro() {
+  const text = useText();
   return (
-    <section className="section container">
+    <section className="section container" data-section="home.catalog">
       <div className="section-heading">
-        <motion.div {...reveal()}>
-          <Eyebrow>NUESTRO CATÁLOGO</Eyebrow>
-          <h2>
-            HECHOS PARA
-            <br />
-            EL TRABAJO DURO.
-          </h2>
-        </motion.div>
-        <motion.div className="section-heading-aside" {...reveal(0.12)}>
-          <p>
-            Encuentra la solución que tu proyecto necesita.
-            <br />
-            Nosotros te ayudamos a elegir.
-          </p>
+        <div>
+          <Eyebrow>{text("home.catalog.eyebrow")}</Eyebrow>
+          <RevealTitle lines={text("home.catalog.title")} />
+        </div>
+        <motion.div className="section-heading-aside" {...reveal(0.2)}>
+          <p className="multiline">{text("home.catalog.description")}</p>
           <Link className="text-link" href="/productos">
-            Ver todos los productos <ArrowUpRight size={18} />
+            {text("home.catalog.link")} <ArrowUpRight size={20} />
           </Link>
         </motion.div>
       </div>
@@ -468,47 +475,48 @@ function CatalogIntro() {
   );
 }
 function Services({ full = false }: { full?: boolean }) {
+  const { data } = useSite();
+  const text = useText();
   return (
     <section
       className={`services-section section ${full ? "services-full" : ""}`}
+      data-section="home.services"
     >
       <div className="container">
         <div className="section-heading">
-          <motion.div {...reveal()}>
-            <Eyebrow light>SOLUCIONES QUE AVANZAN CONTIGO</Eyebrow>
-            <h2>
-              MÁS QUE EQUIPO.
-              <br />
-              UN ALIADO EN TU OBRA.
-            </h2>
-          </motion.div>
-          <motion.div className="section-heading-aside" {...reveal(0.12)}>
-            <p>
-              De la maquinaria al transporte, conectamos
-              <br />
-              lo que necesitas para poner manos a la obra.
-            </p>
+          <div>
+            <Eyebrow light>{text("home.services.eyebrow")}</Eyebrow>
+            <RevealTitle lines={text("home.services.title")} />
+          </div>
+          <motion.div className="section-heading-aside" {...reveal(0.2)}>
+            <p className="multiline">{text("home.services.description")}</p>
             {!full && (
               <Link className="text-link" href="/servicios">
-                Explorar servicios <ArrowUpRight size={18} />
+                {text("home.services.link")} <ArrowUpRight size={20} />
               </Link>
             )}
           </motion.div>
         </div>
         <div className="service-grid">
-          {services.map((s, index) => (
-            <motion.article className="service-card" id={s.id} key={s.id} {...reveal(index * 0.1)}>
-              <div className="service-image">
-                <img src={s.image} alt={s.title} loading="lazy" />
-                <span>{s.number}</span>
-              </div>
-              <p className="service-tag">{s.tag}</p>
-              <h3>{s.title}</h3>
-              <p>{s.description}</p>
-              <Link className="text-link" href={`/contacto?servicio=${s.id}`}>
-                Consultar servicio <ArrowUpRight size={17} />
-              </Link>
-            </motion.article>
+          {siteServices(data).map((s, index) => (
+            <article className="service-card" id={s.id} key={s.id} data-section={`services.${s.id}`}>
+              <ImageReveal className="service-image" src={s.image} alt={s.title} delay={index * 0.12}>
+                <motion.span
+                  variants={{ hidden: { y: "101%" }, visible: { y: "0%" } }}
+                  transition={{ duration: 0.6, delay: 0.55 + index * 0.12, ease }}
+                >
+                  {s.number}
+                </motion.span>
+              </ImageReveal>
+              <motion.div {...reveal(0.15 + index * 0.12)}>
+                {s.tag && <p className="service-tag">{s.tag}</p>}
+                <h3>{s.title}</h3>
+                <p>{s.description}</p>
+                <Link className="text-link" href={s.id === "maquinaria-en-renta" ? "/productos/maquinaria-en-renta" : `/contacto?servicio=${s.id}`}>
+                  {s.link} <ArrowUpRight size={19} />
+                </Link>
+              </motion.div>
+            </article>
           ))}
         </div>
       </div>
@@ -516,136 +524,122 @@ function Services({ full = false }: { full?: boolean }) {
   );
 }
 function About({ full = false }: { full?: boolean }) {
+  const text = useText();
   return (
-    <section className="section container about-section">
-      <motion.div className="about-visual" {...reveal()}>
-        <img
-          src="/images/flota.jpg"
-          alt="Flota de camiones y excavadoras de Maquirent"
-          loading="lazy"
-        />
-        <div className="about-corner">
-          <HardHat size={33} />
-          <span>
-            MAQUIRENT<strong>CONSTRUIMOS CONFIANZA.</strong>
-          </span>
+    <section className="section container about-section" data-section="about">
+      <motion.div className="about-visual" initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.3 }}>
+        <motion.div
+          className="about-photo"
+          variants={{ hidden: { clipPath: "inset(0% 100% 0% 0%)" }, visible: { clipPath: "inset(0% 0% 0% 0%)" } }}
+          transition={{ duration: 1.15, ease }}
+        >
+          <Parallax className="about-parallax" strength={7}>
+            <img src={text("about.image")} alt="Flota de camiones y excavadoras de Maquirent" loading="lazy" />
+          </Parallax>
+        </motion.div>
+        <div className="about-frame" aria-hidden="true">
+          <motion.span variants={{ hidden: { scaleY: 0 }, visible: { scaleY: 1 } }} transition={{ duration: 0.6, delay: 0.75, ease }} />
+          <motion.span variants={{ hidden: { scaleX: 0 }, visible: { scaleX: 1 } }} transition={{ duration: 0.7, delay: 1.2, ease }} />
         </div>
-        <div className="image-label">NUESTRA FLOTA · GUATEMALA</div>
+        <motion.div
+          className="about-corner"
+          variants={{ hidden: { opacity: 0, x: -60 }, visible: { opacity: 1, x: 0 } }}
+          transition={{ duration: 0.8, delay: 0.6, ease }}
+        >
+          <HardHat size={38} />
+          <span>
+            MAQUIRENT<strong>{text("about.badge")}</strong>
+          </span>
+        </motion.div>
+        {text("about.imageLabel") && <div className="image-label">{text("about.imageLabel")}</div>}
       </motion.div>
-      <motion.div className="about-copy" {...reveal(0.12)}>
-        <Eyebrow>SOMOS MAQUIRENT</Eyebrow>
-        <h2>
-          EL RESPALDO QUE
-          <br />
-          MUEVE TUS IDEAS.
-        </h2>
-        <p>
-          Somos una empresa guatemalteca dedicada a la renta de maquinaria
-          pesada y al transporte. Trabajamos junto a quienes construyen,
-          transforman y hacen que los proyectos sucedan.
-        </p>
-        <p>
-          Desde la selección del equipo hasta la coordinación del traslado,
-          buscamos que encuentres una solución acorde a las necesidades de tu
-          obra.
-        </p>
-        <div className="about-values">
-          <span>
-            <ShieldCheck size={21} />
-            Compromiso en cada proyecto
-          </span>
-          <span>
-            <Wrench size={21} />
-            Maquinaria para cada desafío
-          </span>
-          <span>
-            <Truck size={21} />
-            Equipo y transporte en un solo lugar
-          </span>
-        </div>
-        <ArrowButton href={full ? "/contacto" : "/nosotros"}>
-          {full ? "Conversemos de tu proyecto" : "Conoce Maquirent"}
-        </ArrowButton>
-      </motion.div>
+      <div className="about-copy">
+        <Eyebrow>{text("about.eyebrow")}</Eyebrow>
+        <RevealTitle lines={text("about.title")} />
+        <motion.p {...reveal(0.15)}>{text("about.paragraph1")}</motion.p>
+        {text("about.paragraph2") && <motion.p {...reveal(0.22)}>{text("about.paragraph2")}</motion.p>}
+        <motion.div className="about-values" {...cascade(0.12, 0.2)}>
+          {[ShieldCheck, Wrench, Truck].map((Icon, index) => (
+            <motion.span key={index} {...cascadeItem}>
+              <Icon size={25} />
+              {text(`about.value${index + 1}`)}
+            </motion.span>
+          ))}
+        </motion.div>
+        <motion.div {...reveal(0.2)}>
+          <ArrowButton href={full ? "/contacto" : "/nosotros"}>
+            {text(full ? "about.button" : "about.homeButton")}
+          </ArrowButton>
+        </motion.div>
+      </div>
     </section>
   );
 }
 function Process() {
+  const text = useText();
   return (
-    <section className="process-section">
+    <section className="process-section" data-section="process">
       <div className="container">
-        <motion.div {...reveal()}>
-          <Eyebrow>ASÍ DE SENCILLO</Eyebrow>
-          <h2>
-            DE TU IDEA
-            <br />
-            AL SIGUIENTE PASO.
-          </h2>
-        </motion.div>
-        <div className="process-steps">
-          {[
-            [
-              "01",
-              "Cuéntanos qué necesitas",
-              "Equipo, ubicación y fecha de tu proyecto.",
-            ],
-            [
-              "02",
-              "Revisamos las opciones",
-              "Definimos juntos los detalles de la solución.",
-            ],
-            [
-              "03",
-              "Coordinamos contigo",
-              "Acordamos disponibilidad, condiciones y traslado.",
-            ],
-          ].map(([n, title, desc], index) => (
-            <motion.div className="process-step" key={n} {...reveal(index * 0.1)}>
-              <span>{n}</span>
-              <h3>{title}</h3>
-              <p>{desc}</p>
+        <div>
+          <Eyebrow>{text("process.eyebrow")}</Eyebrow>
+          <RevealTitle lines={text("process.title")} />
+        </div>
+        <motion.div className="process-steps" {...cascade(0.28, 0.1)}>
+          {[1, 2, 3].map((n) => (
+            <motion.div className="process-step" key={n} {...cascadeItem}>
+              <span>
+                0{n}
+                <motion.i
+                  aria-hidden="true"
+                  variants={{ hidden: { scaleX: 0 }, visible: { scaleX: 1, transition: { duration: 0.8, delay: 0.1, ease } } }}
+                />
+              </span>
+              <h3>{text(`process.${n}.title`)}</h3>
+              <p>{text(`process.${n}.description`)}</p>
             </motion.div>
           ))}
-        </div>
+        </motion.div>
       </div>
     </section>
   );
 }
 function ContactCTA() {
+  const text = useText();
   return (
-    <section className="contact-cta">
-      <motion.div className="container" {...reveal()}>
+    <section className="contact-cta" data-section="cta">
+      <div className="hazard-stripes" aria-hidden="true" />
+      <div className="container">
         <div>
-          <p>EL SIGUIENTE GRAN PROYECTO ES EL TUYO.</p>
-          <h2>HAGAMOS QUE SUCEDA.</h2>
+          <motion.p {...reveal()}>{text("cta.kicker")}</motion.p>
+          <RevealTitle lines={text("cta.title")} delay={0.1} />
         </div>
-        <ArrowButton href="/contacto">Hablemos de tu proyecto</ArrowButton>
-      </motion.div>
+        <motion.div {...reveal(0.25)}>
+          <ArrowButton href="/contacto">{text("cta.button")}</ArrowButton>
+        </motion.div>
+      </div>
     </section>
   );
 }
-function PageHeading({
-  label,
-  title,
-  description,
-}: {
-  label: string;
-  title: string;
-  description: string;
-}) {
+function PageHeading({ page }: { page: string }) {
+  const text = useText();
+  const label = text(`${page}.heading.label`);
   return (
-    <section className="page-heading">
+    <section className="page-heading" data-section={`${page}.heading`}>
       <div className="container">
         <motion.div className="breadcrumb" {...reveal(0, 14)}>
           <Link href="/">Inicio</Link>
-          <ChevronRight size={12} />
+          <ChevronRight size={14} />
           <span>{label}</span>
         </motion.div>
         <Eyebrow>{label.toUpperCase()}</Eyebrow>
-        <motion.h1 {...reveal(0.1, 36)}>{title}</motion.h1>
-        <motion.p {...reveal(0.2)}>{description}</motion.p>
+        <RevealTitle as="h1" key={page} lines={text(`${page}.heading.title`)} delay={0.1} />
+        <motion.p className="multiline" {...reveal(0.35)}>{text(`${page}.heading.description`)}</motion.p>
       </div>
-      <div className="heading-lines" aria-hidden="true" />
+      <div className="heading-lines" aria-hidden="true">
+        {[0, 1].map((line) => (
+          <motion.span key={line} initial={{ y: line ? "110%" : "-110%" }} animate={{ y: "0%" }} transition={{ duration: 1.2, delay: 0.1 + line * 0.12, ease }} />
+        ))}
+      </div>
     </section>
   );
 }
@@ -685,28 +679,41 @@ export function Modal({
     </dialog>
   );
 }
-function Catalog({ category }: { category?: string }) {
+function Catalog({ category, mode }: { category?: string; mode?: MachineryMode }) {
   const { data } = useSite();
+  const text = useText();
   const [selected, setSelected] = useState<Product | null>(null);
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState(category || "todos");
+  const [modeFilter, setModeFilter] = useState<"todos" | MachineryMode>(mode || "todos");
   const items = data.products.filter(
     (p) =>
       p.active &&
       (filter === "todos" || p.category === filter) &&
-      p.name.toLowerCase().includes(search.toLowerCase()),
+      (modeFilter === "todos" || p.machinery?.mode === modeFilter) &&
+      `${p.name} ${p.machinery?.type ?? ""} ${p.description}`.toLowerCase().includes(search.trim().toLowerCase()),
   );
   useEffect(() => {
     setFilter(category || "todos");
-  }, [category]);
+    setModeFilter(mode || "todos");
+  }, [category, mode]);
   return (
     <>
-      <PageHeading
-        label="Productos"
-        title="EL EQUIPO PARA HACERLO POSIBLE."
-        description="Explora nuestro catálogo y conversemos sobre lo que tu proyecto necesita."
-      />
-      <section className="container section catalog-section">
+      <PageHeading page={modeFilter === "todos" ? "productos" : modeFilter} />
+      <section className="container section catalog-section" data-section="productos.help">
+        <div className="catalog-mode-toolbar">
+          <div className="filter-tabs catalog-mode-tabs" aria-label="Modalidad del equipo">
+            {([
+              ["todos", "Todo el catálogo"], ["renta", "Maquinaria en renta"], ["venta", "Maquinaria en venta"],
+            ] as const).map(([value, label]) => (
+              <button type="button" key={value} className={modeFilter === value ? "selected" : ""} aria-pressed={modeFilter === value} onClick={() => {
+                setModeFilter(value);
+                setFilter(value === "todos" ? "todos" : "maquinaria-pesada");
+              }}>{label}</button>
+            ))}
+          </div>
+          {modeFilter === "venta" && <a className="text-link" href="/catalogos/catalogo-retroexcavadoras.pdf" target="_blank" rel="noreferrer"><FileText size={17} /> Ver catálogo PDF <ArrowUpRight size={15} /></a>}
+        </div>
         <motion.div className="catalog-toolbar" {...reveal()}>
           <div className="filter-tabs" aria-label="Filtrar productos">
             {[
@@ -717,7 +724,10 @@ function Catalog({ category }: { category?: string }) {
                 key={c.id}
                 className={filter === c.id ? "selected" : ""}
                 aria-pressed={filter === c.id}
-                onClick={() => setFilter(c.id)}
+                onClick={() => {
+                  setFilter(c.id);
+                  if (c.id !== "maquinaria-pesada") setModeFilter("todos");
+                }}
               >
                 {c.name}
               </button>
@@ -738,26 +748,38 @@ function Catalog({ category }: { category?: string }) {
             {items.length} {items.length === 1 ? "equipo" : "equipos"} en el
             catálogo
           </span>
-          <span>Disponibilidad y condiciones bajo consulta</span>
+          {text("productos.availability") && <span>{text("productos.availability")}</span>}
         </motion.div>
-        <div className="product-grid">
+        <div className={`product-grid ${modeFilter !== "todos" ? "machinery-product-grid" : ""}`}>
+          <AnimatePresence mode="popLayout">
           {items.map((p, index) => (
-            <motion.article className="product-card" key={p.id} {...reveal((index % 3) * 0.08)}>
-              <div className={`product-image ${p.tire ? "tire-catalog-image" : ""}`}>
+            <motion.article
+              layout="position"
+              className="product-card"
+              key={p.id}
+              initial={{ opacity: 0, y: 44 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.94, transition: { duration: 0.2 } }}
+              viewport={{ once: true, amount: 0.1 }}
+              transition={{ duration: 0.6, delay: (index % 3) * 0.08, ease, layout: { duration: 0.5, ease } }}
+            >
+              <div className={`product-image ${p.tire ? "tire-catalog-image" : ""} ${p.machinery ? "machinery-catalog-image" : ""}`}>
                 <img src={p.image} alt={p.name} loading="lazy" />
-                <span>
-                  {data.categories.find((c) => c.id === p.category)?.name}
+                <span className={p.machinery ? "machinery-mode-label" : undefined}>
+                  {p.machinery ? (p.machinery.mode === "renta" ? "EN RENTA" : "EN VENTA") : data.categories.find((c) => c.id === p.category)?.name}
                 </span>
               </div>
               <div className="product-content">
+                {p.machinery && <span className="machinery-type">{p.machinery.type}{p.machinery.year ? ` · ${p.machinery.year}` : ""}</span>}
                 <h2>{p.name}</h2>
                 <p>{p.description}</p>
                 <button className="text-link" onClick={() => setSelected(p)}>
-                  Ver equipo <ArrowUpRight size={18} />
+                  Ver equipo <ArrowUpRight size={20} />
                 </button>
               </div>
             </motion.article>
           ))}
+          </AnimatePresence>
         </div>
         {!items.length && (
           <div className="empty-state">
@@ -784,13 +806,11 @@ function Catalog({ category }: { category?: string }) {
           <div>
             <HardHat size={32} />
             <div>
-              <h3>¿No sabes qué equipo necesitas?</h3>
-              <p>
-                Cuéntanos sobre tu obra. Te ayudamos a encontrar una opción.
-              </p>
+              <h3>{text("productos.help.title")}</h3>
+              <p>{text("productos.help.text")}</p>
             </div>
           </div>
-          <ArrowButton href="/contacto">Recibir asesoría</ArrowButton>
+          <ArrowButton href="/contacto">{text("productos.help.button")}</ArrowButton>
         </motion.div>
       </section>
       {selected && (
@@ -799,25 +819,38 @@ function Catalog({ category }: { category?: string }) {
           onClose={() => setSelected(null)}
         >
           <img
-            className="detail-image"
+            className={`detail-image ${selected.machinery ? "machinery-detail-image" : ""}`}
             src={selected.image}
             alt={selected.name}
           />
           <div className="detail-content">
             <Eyebrow>
-              {data.categories.find((c) => c.id === selected.category)?.name}
+              {selected.machinery ? `MAQUINARIA EN ${selected.machinery.mode.toUpperCase()}` : data.categories.find((c) => c.id === selected.category)?.name}
             </Eyebrow>
             <h2>{selected.name}</h2>
-            <p>{selected.description}</p>
+            <p className="multiline">{selected.description.replace(/\n{2,}/g, "\n")}</p>
+            {selected.machinery && (
+              <section className="machinery-specifications" aria-label={`Ficha técnica de ${selected.name}`}>
+                <h3>Especificaciones técnicas</h3>
+                <dl>
+                  {[
+                    { label: "Marca", value: selected.machinery.brand },
+                    { label: "Modelo", value: selected.machinery.model },
+                    ...selected.machinery.specifications,
+                  ].map(({ label, value }) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+                </dl>
+                {selected.machinery.mode === "venta" && <a className="text-link" href="/catalogos/catalogo-retroexcavadoras.pdf" target="_blank" rel="noreferrer"><FileText size={17} /> Ver catálogo PDF <ArrowUpRight size={15} /></a>}
+              </section>
+            )}
             <div className="detail-note">
               <Check size={18} />
-              Consulta modelo, ficha técnica y disponibilidad con un asesor.
+              {text("productos.detail.note")}
             </div>
             <Link
               className="button button-yellow"
               href={whatsappLink(
                 selected.tire ? data.llantra.whatsapp : data.contact.whatsapp,
-                `Hola, me interesa cotizar: ${selected.name}.`,
+                `Hola, me interesa cotizar ${selected.machinery ? `la ${selected.machinery.mode} de ` : ""}${selected.name}.`,
               )}
               target="_blank"
             >
@@ -832,6 +865,8 @@ function Catalog({ category }: { category?: string }) {
 }
 function Contact() {
   const { data } = useSite();
+  const text = useText();
+  const services = siteServices(data);
   const [feedback, setFeedback] = useState<{ok:boolean;message:string}|null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [service, setService] = useState("");
@@ -845,25 +880,20 @@ function Contact() {
       : "";
   useEffect(() => {
     const id = new URLSearchParams(window.location.search).get("servicio");
-    const match = services.find((s) => s.id === id);
+    const match = siteServices(data).find((s) => s.id === id);
     if (match) setService(match.title);
+    // Solo al abrir la página: después manda la selección del visitante.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   return (
     <>
-      <PageHeading
-        label="Contacto"
-        title="TU PRÓXIMO PROYECTO EMPIEZA AQUÍ."
-        description="Cuéntanos qué necesitas. Encontremos juntos el equipo y la solución para tu obra."
-      />
-      <section className="container section contact-layout">
-        <motion.div className="contact-information" {...reveal()}>
-          <Eyebrow>HABLEMOS</Eyebrow>
-          <h2>
-            ESTAMOS PARA
-            <br />
-            AYUDARTE A AVANZAR.
-          </h2>
-          <a
+      <PageHeading page="contacto" />
+      <section className="container section contact-layout" data-section="contacto.info">
+        <motion.div className="contact-information" {...cascade(0.1, 0.1)}>
+          <Eyebrow>{text("contacto.info.eyebrow")}</Eyebrow>
+          <RevealTitle lines={text("contacto.info.title")} />
+          <motion.a
+            {...cascadeItem}
             className="contact-info-row"
             href={`tel:${data.contact.phone.replace(/[^+\d]/g, "")}`}
           >
@@ -875,8 +905,8 @@ function Contact() {
               <strong>{data.contact.phone}</strong>
             </div>
             <ArrowUpRight size={20} />
-          </a>
-          <a className="contact-info-row" href={`mailto:${data.contact.email}`}>
+          </motion.a>
+          <motion.a {...cascadeItem} className="contact-info-row" href={`mailto:${data.contact.email}`}>
             <span>
               <Mail size={21} />
             </span>
@@ -885,25 +915,26 @@ function Contact() {
               <strong>{data.contact.email}</strong>
             </div>
             <ArrowUpRight size={20} />
-          </a>
-          <div className="contact-info-row">
+          </motion.a>
+          <motion.div {...cascadeItem} className="contact-info-row">
             <span>
               <Clock3 size={21} />
             </span>
             <div>
               <small>HORARIO DE ATENCIÓN</small>
-              <p>{data.contact.hours}</p>
+              <p className="hours">{data.contact.hours.split(" · ").map((part) => <span key={part}>{part}</span>)}</p>
             </div>
-          </div>
-          <Link
+          </motion.div>
+          <MotionLink
+            {...cascadeItem}
             href={whatsappLink(data.contact.whatsapp)}
             className="button button-dark"
             target="_blank"
           >
             <MessageCircle size={18} />
-            Conversar por WhatsApp <ArrowUpRight size={17} />
-          </Link>
-          <div className="contact-social">
+            {text("contacto.info.whatsapp")} <ArrowUpRight size={19} />
+          </MotionLink>
+          <motion.div {...cascadeItem} className="contact-social">
             <span>También nos encuentras en</span>
             <a
               href={data.contact.facebook}
@@ -921,7 +952,7 @@ function Contact() {
             >
               <Instagram size={21} />
             </a>
-          </div>
+          </motion.div>
         </motion.div>
         <motion.form
           className="contact-form"
@@ -936,14 +967,14 @@ function Contact() {
               const response = await fetch("/api/contact", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: fields.get("nombre"), phone: fields.get("telefono"), email: fields.get("correo"), service: fields.get("servicio"), location: fields.get("ubicacion"), message: fields.get("mensaje"), website: fields.get("website") }) });
               const result = await response.json();
               if (!response.ok) throw new Error(result.error || "No pudimos enviar tu consulta.");
-              setFeedback({ok:true,message:"Recibimos tu consulta. El equipo de Maquirent te contactará pronto."});
+              setFeedback({ok:true,message:text("contacto.form.success")});
               form.reset(); setService("");
             } catch (error) { setFeedback({ok:false,message:error instanceof Error ? error.message : "No pudimos enviar tu consulta. Intenta nuevamente."}); }
             finally { setSubmitting(false); }
           }}
         >
-          <h2>Cuéntanos de tu proyecto</h2>
-          <p>Completa los detalles para preparar tu consulta.</p>
+          <h2>{text("contacto.form.title")}</h2>
+          <p>{text("contacto.form.text")}</p>
           <div className="form-grid">
             <label>
               Nombre completo
@@ -1014,31 +1045,33 @@ function Contact() {
           </div>
           <input name="website" autoComplete="off" tabIndex={-1} aria-hidden="true" style={{position:"absolute",left:"-10000px"}} />
           <button className="button button-yellow" type="submit" disabled={submitting}>
-            {submitting ? "Enviando…" : "Enviar consulta"} <ArrowUpRight size={18} />
+            {submitting ? "Enviando…" : text("contacto.form.button")} <ArrowUpRight size={18} />
           </button>
           <p className="form-disclaimer">
             Usaremos estos datos solo para responder a tu solicitud.
           </p>
+          <AnimatePresence>
           {feedback && (
-            <div className="form-feedback" role={feedback.ok ? "status" : "alert"}>
+            <motion.div className="form-feedback" role={feedback.ok ? "status" : "alert"} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.4, ease }}>
               {feedback.ok && <Check size={20} />}
               <div>
                 <strong>{feedback.ok ? "Consulta enviada" : "No se pudo enviar"}</strong>
                 <p>{feedback.message}</p>
               </div>
-            </div>
+            </motion.div>
           )}
+          </AnimatePresence>
         </motion.form>
       </section>
-      <section className="locations-section">
+      <section className="locations-section" data-section="contacto.map">
         <div className="container">
-          <motion.div className="locations-heading" {...reveal()}>
+          <div className="locations-heading">
             <div>
-              <Eyebrow>VEN A CONOCERNOS</Eyebrow>
-              <h2>ENCUÉNTRANOS.</h2>
+              <Eyebrow>{text("contacto.map.eyebrow")}</Eyebrow>
+              <RevealTitle lines={text("contacto.map.title")} />
             </div>
-            <p>Estamos en Guatemala, listos para conversar sobre el equipo y el transporte que necesita tu proyecto.</p>
-          </motion.div>
+            <motion.p {...reveal(0.15)}>{text("contacto.map.text")}</motion.p>
+          </div>
           <div className="location-showcase">
             <motion.div className="location-details" {...reveal(0.08)}>
               <span className="location-details-kicker"><MapPin size={18} /> UBICACIÓN MAQUIRENT</span>
@@ -1094,11 +1127,14 @@ function Contact() {
 export function Site({
   page = "home",
   category,
+  mode,
 }: {
   page?: "home" | "nosotros" | "productos" | "servicios" | "contacto";
   category?: string;
+  mode?: MachineryMode;
 }) {
   const { data } = useSite();
+  const text = useText();
   return (
     <MotionConfig reducedMotion="user">
       <Header active={page} />
@@ -1116,11 +1152,7 @@ export function Site({
         )}
         {page === "nosotros" && (
           <>
-            <PageHeading
-              label="Nosotros"
-              title="CONSTRUIMOS RELACIONES. MOVEMOS PROYECTOS."
-              description="Conoce a Maquirent, tu aliado en maquinaria y transporte en Guatemala."
-            />
+            <PageHeading page="nosotros" />
             <About full />
             <Process />
             <ContactCTA />
@@ -1128,17 +1160,13 @@ export function Site({
         )}
         {page === "productos" && (
           <>
-            <Catalog category={category} />
+            <Catalog category={category} mode={mode} />
             <ContactCTA />
           </>
         )}
         {page === "servicios" && (
           <>
-            <PageHeading
-              label="Servicios"
-              title="CADA ETAPA, UNA SOLUCIÓN."
-              description="Renta de maquinaria, traslado de equipos y movimiento de materiales para tu proyecto."
-            />
+            <PageHeading page="servicios" />
             <Services full />
             <Process />
             <ContactCTA />
@@ -1147,7 +1175,10 @@ export function Site({
         {page === "contacto" && <Contact />}
       </motion.main>
       <Footer />
-      <a
+      <motion.a
+        initial={{ opacity: 0, scale: 0.4 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ type: "spring", stiffness: 220, damping: 16, delay: 1.1 }}
         className="floating-whatsapp"
         href={whatsappLink(data.contact.whatsapp)}
         target="_blank"
@@ -1155,8 +1186,8 @@ export function Site({
         aria-label="Consultar con Maquirent por WhatsApp"
       >
         <MessageCircle size={25} />
-        <span>¿En qué te ayudamos?</span>
-      </a>
+        <span>{text("floating.whatsapp")}</span>
+      </motion.a>
     </MotionConfig>
   );
 }

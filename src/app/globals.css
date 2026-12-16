@@ -45,7 +45,9 @@
   --orange: #ef9b0f;
   --ink: #202322;
   --dark: #171b1a;
-  --muted: #6f7471;
+  --muted: #5f6562;
+  --soft: #5c6459;
+  --nav-cap: 1.2;
   --line: #e3e5e0;
   --paper: #f5f6f2;
   --display: "Barlow Condensed", Impact, sans-serif;
@@ -62,7 +64,7 @@ body {
   margin: 0;
   background: #fff;
   color: var(--ink);
-  font: 14px/1.65 var(--body);
+  font: 16px/1.65 var(--body);
   -webkit-font-smoothing: antialiased;
 }
 a {
@@ -136,11 +138,12 @@ select:focus-visible {
   padding-bottom: 100px;
 }
 .button {
+  text-align: center;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 22px;
-  font-size: 12px;
+  font-size: calc(16px * var(--type-ui));
   font-weight: 700;
   min-height: 49px;
   padding: 0 23px;
@@ -180,7 +183,7 @@ select:focus-visible {
   color: #fff;
 }
 .button-small {
-  font-size: 11px;
+  font-size: calc(15px * var(--type-ui));
   min-height: 37px;
   padding: 0 14px;
   gap: 8px;
@@ -189,7 +192,7 @@ select:focus-visible {
   display: inline-flex;
   align-items: center;
   gap: 17px;
-  font-size: 12px;
+  font-size: calc(16px * var(--type-ui));
   font-weight: 700;
   border-bottom: 1px solid currentColor;
   padding: 4px 0;
@@ -200,7 +203,7 @@ select:focus-visible {
   color: #a86d00;
 }
 .eyebrow {
-  font-size: 10px;
+  font-size: calc(15px * var(--type-labels));
   font-weight: 700;
   letter-spacing: 1.8px;
   display: flex;
@@ -232,7 +235,7 @@ select:focus-visible {
 .topbar {
   background: var(--dark);
   color: #c0c4c0;
-  font-size: 10px;
+  font-size: calc(15px * var(--type-labels));
   letter-spacing: 0.15px;
 }
 .topbar-inner {
@@ -288,7 +291,7 @@ select:focus-visible {
 }
 .main-nav > a,
 .nav-dropdown > summary {
-  font-size: 12px;
+  font-size: calc(16px * min(var(--type-ui), var(--nav-cap)));
   font-weight: 600;
   display: flex;
   align-items: center;
@@ -336,7 +339,7 @@ select:focus-visible {
   justify-content: space-between;
   align-items: center;
   padding: 12px;
-  font-size: 11px;
+  font-size: calc(15px * var(--type-ui));
 }
 .nav-panel a:hover {
   background: var(--paper);
@@ -359,7 +362,7 @@ select:focus-visible {
 }
 .nav-actions .button {
   min-height: 43px;
-  font-size: 11px;
+  font-size: calc(15px * min(var(--type-ui), var(--nav-cap)));
   padding: 0 18px;
   gap: 17px;
 }
@@ -368,9 +371,8 @@ select:focus-visible {
 }
 .hero {
   position: relative;
-  min-height: 640px;
-  height: calc(100vh - 190px);
-  max-height: 790px;
+  display: grid;
+  min-height: clamp(640px, calc(100vh - 190px), 790px);
   color: #fff;
   isolation: isolate;
   overflow: hidden;
@@ -379,11 +381,13 @@ select:focus-visible {
 .hero-photo {
   position: absolute;
   inset: 0;
+  z-index: -4;
+}
+.hero-photo img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: 50% 51%;
-  z-index: -4;
 }
 .hero-shade {
   position: absolute;
@@ -403,33 +407,35 @@ select:focus-visible {
   position: absolute;
   inset: 0;
   z-index: -2;
-  background: linear-gradient(
-    90deg,
-    transparent 49.9%,
-    #ffffff0a 50%,
-    transparent 50.1%
-  );
-  background-size: 33.333% 100%;
   pointer-events: none;
 }
+.hero-grid > span {
+  position: absolute;
+  inset: 0 auto 0 33.333%;
+  width: 1px;
+  background: #ffffff14;
+  transform-origin: top;
+}
+.hero-grid > span + span {
+  left: 66.666%;
+}
 .hero-content {
-  height: 100%;
   position: relative;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding-top: 45px;
-  padding-bottom: 65px;
+  padding-top: 60px;
+  padding-bottom: 92px;
 }
 .hero .eyebrow {
-  font-size: 10px;
+  font-size: calc(15px * var(--type-labels));
   letter-spacing: 2px;
   margin-bottom: 23px;
 }
 .hero h1 {
   font-family: var(--display);
   font-weight: 700;
-  font-size: clamp(65px, 6.3vw, 102px);
+  font-size: calc(clamp(65px, 6.3vw, 102px) * var(--type-titles));
   letter-spacing: -0.4px;
   line-height: 0.98;
   max-width: 780px;
@@ -439,10 +445,10 @@ select:focus-visible {
   color: var(--yellow);
 }
 .hero-description {
-  font-size: 14px;
-  line-height: 1.85;
-  max-width: 410px;
-  color: #dbdfdb;
+  font-size: calc(18px * var(--type-text));
+  line-height: 1.65;
+  max-width: 500px;
+  color: #e4e8e4;
   margin-top: 27px;
 }
 .hero-buttons {
@@ -455,7 +461,7 @@ select:focus-visible {
   min-height: 50px;
 }
 .hero-service-link {
-  font-size: 11px;
+  font-size: calc(15px * var(--type-ui));
   display: flex;
   gap: 12px;
   align-items: center;
@@ -479,7 +485,7 @@ select:focus-visible {
   gap: 8px;
   align-items: center;
   color: #bec6bf;
-  font-size: 10px;
+  font-size: calc(15px * var(--type-labels));
   margin-top: 41px;
   letter-spacing: 0.25px;
 }
@@ -496,7 +502,7 @@ select:focus-visible {
   display: flex;
   gap: 40px;
   align-items: center;
-  font-size: 8px;
+  font-size: calc(13px * var(--type-labels));
   letter-spacing: 1.5px;
   color: #e6e8e3;
 }
@@ -512,12 +518,22 @@ select:focus-visible {
   display: flex;
   align-items: center;
   gap: 15px;
-  font-size: 8px;
+  font-size: calc(13px * var(--type-labels));
   letter-spacing: 2px;
 }
 .hero-scroll > span {
-  font-size: 18px;
-  color: var(--yellow);
+  width: 54px;
+  height: 2px;
+  background: #ffffff38;
+  position: relative;
+  overflow: hidden;
+}
+.hero-scroll > span::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--yellow);
+  animation: scroll-hint 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
 .solutions-strip {
   border-bottom: 1px solid var(--line);
@@ -536,14 +552,14 @@ select:focus-visible {
 .solutions-intro > span {
   display: block;
   letter-spacing: 1.5px;
-  font-size: 8px;
+  font-size: calc(13px * var(--type-labels));
   color: var(--muted);
   margin-bottom: 7px;
 }
 .solutions-intro > strong {
   font-family: var(--display);
   font-weight: 600;
-  font-size: 24px;
+  font-size: calc(27px * var(--type-subtitles));
 }
 .solutions-inner > a {
   border-left: 1px solid #dddeda;
@@ -568,10 +584,10 @@ select:focus-visible {
   gap: 2px;
 }
 .solutions-inner strong {
-  font-size: 12px;
+  font-size: calc(17px * var(--type-text));
 }
 .solutions-inner > a span {
-  font-size: 10px;
+  font-size: calc(15px * var(--type-text));
   color: var(--muted);
 }
 .solutions-inner > a:hover strong {
@@ -589,7 +605,7 @@ select:focus-visible {
 .process-section h2,
 .locations-section h2 {
   font-family: var(--display);
-  font-size: 52px;
+  font-size: calc(56px * var(--type-titles));
   letter-spacing: -0.2px;
   font-weight: 600;
   line-height: 1.03;
@@ -599,8 +615,8 @@ select:focus-visible {
 }
 .section-heading-aside > p {
   color: var(--muted);
-  font-size: 12px;
-  line-height: 1.85;
+  font-size: calc(17px * var(--type-text));
+  line-height: 1.65;
   margin-bottom: 15px;
 }
 .category-grid {
@@ -651,7 +667,7 @@ select:focus-visible {
   position: absolute;
   top: 22px;
   left: 24px;
-  font-size: 8px;
+  font-size: calc(13px * var(--type-labels));
   font-weight: 500;
   letter-spacing: 1.5px;
   border-bottom: 1px solid #ffffff50;
@@ -669,12 +685,12 @@ select:focus-visible {
 }
 .category-content h3 {
   font-family: var(--display);
-  font-size: 31px;
+  font-size: calc(34px * var(--type-subtitles));
   font-weight: 600;
   line-height: 1.2;
 }
 .category-content p {
-  font-size: 10px;
+  font-size: calc(15px * var(--type-text));
   color: #d5d8d1;
   margin-top: 8px;
 }
@@ -694,7 +710,7 @@ select:focus-visible {
   padding: 3px 6px;
   color: #555c54;
   background: #ffffffb0;
-  font-size: 8px;
+  font-size: calc(13px * var(--type-labels));
   z-index: 1;
 }
 .category-2 .category-number {
@@ -727,13 +743,11 @@ select:focus-visible {
   gap: 29px;
 }
 .service-image {
-  height: 225px;
+  height: 260px;
   position: relative;
   overflow: hidden;
 }
 .service-image img {
-  width: 100%;
-  height: 100%;
   object-fit: cover;
   filter: saturate(0.75);
   transition:
@@ -752,11 +766,11 @@ select:focus-visible {
   background: var(--yellow);
   color: var(--ink);
   font-family: var(--display);
-  font-size: 26px;
+  font-size: calc(29px * var(--type-subtitles));
   font-weight: 600;
 }
 .service-tag {
-  font-size: 8px !important;
+  font-size: calc(13px * var(--type-labels)) !important;
   font-weight: 600;
   letter-spacing: 1.5px;
   color: var(--yellow) !important;
@@ -764,21 +778,21 @@ select:focus-visible {
 }
 .service-card h3 {
   font-family: var(--display);
-  font-size: 29px;
+  font-size: calc(32px * var(--type-subtitles));
   font-weight: 600;
   line-height: 1.2;
   margin-top: 10px;
 }
-.service-card > p {
-  font-size: 12px;
-  line-height: 1.85;
+.service-card p {
+  font-size: calc(17px * var(--type-text));
+  line-height: 1.65;
   color: #b4bbb5;
   margin-top: 13px;
-  max-width: 340px;
+  max-width: 400px;
 }
-.service-card > .text-link {
+.service-card .text-link {
   margin-top: 21px;
-  font-size: 11px;
+  font-size: calc(15px * var(--type-ui));
 }
 .about-section {
   display: grid;
@@ -787,28 +801,47 @@ select:focus-visible {
   align-items: center;
 }
 .about-visual {
-  height: 475px;
+  height: 560px;
   position: relative;
   padding-bottom: 35px;
   padding-right: 28px;
 }
-.about-visual > img {
+.about-photo,
+.about-parallax {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.about-photo img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: 35%;
-  filter: saturate(0.85);
 }
-.about-visual:before {
-  content: "";
+.about-frame {
   position: absolute;
   width: 45%;
   height: 45%;
   right: 0;
   bottom: 0;
-  border-right: 5px solid var(--yellow);
-  border-bottom: 5px solid var(--yellow);
   z-index: -1;
+}
+.about-frame > span {
+  position: absolute;
+  right: 0;
+  background: var(--yellow);
+}
+.about-frame > span:first-child {
+  top: 0;
+  bottom: 0;
+  width: 5px;
+  transform-origin: top;
+}
+.about-frame > span:last-child {
+  left: 0;
+  bottom: 0;
+  height: 5px;
+  transform-origin: right;
 }
 .about-corner {
   position: absolute;
@@ -821,13 +854,13 @@ select:focus-visible {
   gap: 18px;
 }
 .about-corner > span {
-  font-size: 9px;
+  font-size: calc(14px * var(--type-labels));
   letter-spacing: 1.5px;
 }
 .about-corner strong {
   display: block;
   font-family: var(--display);
-  font-size: 23px;
+  font-size: calc(26px * var(--type-subtitles));
   letter-spacing: 0;
   font-weight: 600;
 }
@@ -837,14 +870,14 @@ select:focus-visible {
   top: 16px;
   background: #171b1ac9;
   color: #fff;
-  font-size: 8px;
+  font-size: calc(13px * var(--type-labels));
   letter-spacing: 1.5px;
   padding: 7px 10px;
 }
 .about-copy > p:not(.eyebrow) {
   color: var(--muted);
-  font-size: 12px;
-  line-height: 1.9;
+  font-size: calc(17px * var(--type-text));
+  line-height: 1.65;
   margin-top: 22px;
 }
 .about-copy > p + p:not(.eyebrow) {
@@ -860,7 +893,7 @@ select:focus-visible {
   display: flex;
   align-items: center;
   gap: 13px;
-  font-size: 11px;
+  font-size: calc(16px * var(--type-text));
   font-weight: 500;
 }
 .about-values svg {
@@ -878,7 +911,7 @@ select:focus-visible {
   gap: 65px;
 }
 .process-section h2 {
-  font-size: 43px;
+  font-size: calc(46px * var(--type-titles));
 }
 .process-steps {
   display: grid;
@@ -889,7 +922,7 @@ select:focus-visible {
 .process-step > span {
   display: block;
   font-family: var(--display);
-  font-size: 35px;
+  font-size: calc(37px * var(--type-titles));
   line-height: 1.2;
   color: #a77906;
   border-bottom: 1px solid #d5d9d0;
@@ -897,23 +930,32 @@ select:focus-visible {
   margin-bottom: 18px;
   position: relative;
 }
+.process-step > span > i {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 3px;
+  background: var(--yellow);
+  transform-origin: left;
+}
 .process-step > span:after {
   content: "↗";
   position: absolute;
   right: 2px;
-  font-size: 23px;
+  font-size: calc(26px * var(--type-subtitles));
   color: #b3b9ae;
 }
 .process-step h3 {
-  font-size: 12px;
+  font-size: calc(17px * var(--type-text));
   font-weight: 700;
   line-height: 1.4;
 }
 .process-step p {
-  font-size: 11px;
+  font-size: calc(16px * var(--type-text));
   color: var(--muted);
   margin-top: 9px;
-  line-height: 1.8;
+  line-height: 1.65;
 }
 .contact-cta {
   padding: 48px 0;
@@ -921,16 +963,14 @@ select:focus-visible {
   position: relative;
   overflow: hidden;
 }
-.contact-cta:after {
-  content: "";
+.hazard-stripes {
   position: absolute;
-  right: 28%;
-  top: -60px;
-  bottom: -60px;
-  width: 40px;
-  border: 20px solid #171b1a07;
-  transform: rotate(30deg);
-  pointer-events: none;
+  inset: 0 0 0 auto;
+  width: 62%;
+  background: repeating-linear-gradient(120deg, #171b1a0d 0 38px, transparent 38px 96px);
+  background-size: 110.85px 100%;
+  mask-image: linear-gradient(90deg, transparent, #000 55%);
+  animation: hazard 5s linear infinite;
 }
 .contact-cta > .container {
   display: flex;
@@ -941,14 +981,14 @@ select:focus-visible {
   z-index: 1;
 }
 .contact-cta p {
-  font-size: 9px;
+  font-size: calc(14px * var(--type-text));
   font-weight: 600;
   letter-spacing: 1.5px;
   margin-bottom: 11px;
 }
 .contact-cta h2 {
   font-family: var(--display);
-  font-size: 51px;
+  font-size: calc(55px * var(--type-titles));
   font-weight: 600;
 }
 .contact-cta .button {
@@ -960,7 +1000,7 @@ select:focus-visible {
   background: #171b1a;
   color: #b4bbb6;
   padding: 28px 0 0;
-  font-size: 11px;
+  font-size: calc(16px * var(--type-text));
 }
 .footer-grid {
   display: grid;
@@ -985,6 +1025,8 @@ select:focus-visible {
   width: 100%;
 }
 .footer-brand > img {
+  /* El gris del logo se pierde sobre el fondo oscuro: un filo claro lo separa. */
+  filter: drop-shadow(0 0 0.7px #ffffffd0) drop-shadow(0 0 0.7px #ffffff90);
   grid-row: 1 / 3;
   width: 130px;
   height: 74px;
@@ -992,13 +1034,13 @@ select:focus-visible {
   margin: 0;
 }
 .footer-brand p {
-  font-size: 10px;
+  font-size: calc(15px * var(--type-text));
   line-height: 1.6;
   margin: 0;
 }
 .site-footer h3 {
   color: #fff;
-  font-size: 11px;
+  font-size: calc(16px * var(--type-text));
   font-weight: 600;
   margin: 0 0 3px;
 }
@@ -1012,13 +1054,13 @@ select:focus-visible {
   align-items: center;
   gap: 10px;
   margin: 0;
-  font-size: 10px;
+  font-size: calc(15px * var(--type-labels));
 }
 .footer-grid > div > a:hover {
   color: var(--yellow);
 }
 .footer-grid > div > p {
-  font-size: 10px;
+  font-size: calc(15px * var(--type-labels));
   display: flex;
   gap: 10px;
   line-height: 1.6;
@@ -1032,6 +1074,7 @@ select:focus-visible {
   margin-top: 3px;
 }
 .social-links {
+  margin-top: 8px;
   display: flex;
   gap: 7px;
   align-self: end;
@@ -1057,7 +1100,7 @@ select:focus-visible {
   display: flex;
   justify-content: space-between;
   gap: 20px;
-  font-size: 9px;
+  font-size: calc(14px * var(--type-labels));
   color: #929b94;
 }
 .footer-prototype,
@@ -1089,7 +1132,7 @@ select:focus-visible {
   background: #fff;
   box-shadow: 0 4px 15px #0001;
   padding: 8px 13px;
-  font-size: 10px;
+  font-size: calc(15px * var(--type-ui));
   color: var(--ink);
   opacity: 0;
   pointer-events: none;
@@ -1110,32 +1153,41 @@ select:focus-visible {
   display: flex;
   align-items: center;
   gap: 9px;
-  font-size: 10px;
+  font-size: calc(15px * var(--type-labels));
   color: var(--muted);
   margin-bottom: 40px;
 }
 .page-heading h1 {
   font-family: var(--display);
-  font-size: clamp(45px, 4.6vw, 68px);
+  font-size: calc(clamp(45px, 4.6vw, 68px) * var(--type-titles));
   font-weight: 600;
   max-width: 900px;
   position: relative;
 }
 .page-heading > .container > p:last-child {
   color: var(--muted);
-  font-size: 12px;
+  font-size: calc(17px * var(--type-text));
   margin-top: 22px;
   position: relative;
 }
 .heading-lines {
   position: absolute;
-  right: -60px;
-  top: 15px;
-  width: 260px;
-  height: 400px;
-  border-left: 40px solid #e9ebe4;
-  border-right: 40px solid #e9ebe4;
+  right: 0;
+  top: -90px;
+  width: 300px;
+  height: 620px;
+  display: flex;
+  justify-content: space-between;
   transform: rotate(28deg);
+}
+.heading-lines > span {
+  width: 42px;
+  background: #e7e9e1;
+}
+.heading-lines > span + span {
+  background: var(--yellow);
+  width: 14px;
+  margin-right: 130px;
 }
 .page-heading .container {
   position: relative;
@@ -1158,7 +1210,7 @@ select:focus-visible {
   flex-wrap: wrap;
 }
 .filter-tabs > button {
-  font-size: 10px;
+  font-size: calc(15px * var(--type-ui));
   font-weight: 600;
   padding: 10px 15px;
   border: 1px solid var(--line);
@@ -1193,14 +1245,14 @@ select:focus-visible {
   outline: 0;
   padding: 8px 0;
   width: 100%;
-  font-size: 11px;
+  font-size: calc(15px * var(--type-ui));
   background: transparent;
 }
 .catalog-count {
   display: flex;
   justify-content: space-between;
   gap: 15px;
-  font-size: 10px;
+  font-size: calc(15px * var(--type-labels));
   color: var(--muted);
   padding: 24px 0;
 }
@@ -1237,19 +1289,19 @@ select:focus-visible {
   left: 15px;
   background: #fff;
   padding: 4px 9px;
-  font-size: 8px;
+  font-size: calc(13px * var(--type-labels));
   font-weight: 600;
 }
 .product-content {
   padding: 25px;
 }
 .product-content h2 {
-  font-size: 29px;
+  font-size: calc(32px * var(--type-subtitles));
 }
 .product-content p {
   color: var(--muted);
-  font-size: 11px;
-  line-height: 1.8;
+  font-size: calc(16px * var(--type-text));
+  line-height: 1.65;
   margin: 15px 0 20px;
 }
 .catalog-help {
@@ -1268,11 +1320,11 @@ select:focus-visible {
   gap: 20px;
 }
 .catalog-help h3 {
-  font-size: 14px;
+  font-size: calc(18px * var(--type-subtitles));
 }
 .catalog-help p {
   color: var(--muted);
-  font-size: 11px;
+  font-size: calc(16px * var(--type-text));
   margin-top: 5px;
 }
 .empty-state {
@@ -1288,11 +1340,11 @@ select:focus-visible {
   color: #b68b18;
 }
 .empty-state h2 {
-  font-size: 38px;
+  font-size: calc(41px * var(--type-titles));
 }
 .empty-state p {
   color: var(--muted);
-  font-size: 12px;
+  font-size: calc(17px * var(--type-text));
   max-width: 470px;
 }
 .services-full {
@@ -1335,32 +1387,32 @@ select:focus-visible {
 }
 .detail-content h2 {
   font-family: var(--display);
-  font-size: 42px;
+  font-size: calc(45px * var(--type-titles));
   font-weight: 600;
 }
 .detail-content > p {
   color: var(--muted);
-  font-size: 13px;
-  line-height: 1.85;
+  font-size: calc(17px * var(--type-text));
+  line-height: 1.65;
   margin-top: 18px;
 }
 .detail-note {
   padding: 15px;
   background: var(--paper);
   margin: 25px 0;
-  font-size: 11px;
+  font-size: calc(16px * var(--type-text));
   display: flex;
   gap: 10px;
   align-items: center;
 }
 .contact-layout {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 100px;
   padding-top: 70px;
 }
 .contact-information h2 {
-  font-size: 46px;
+  font-size: calc(49px * var(--type-titles));
 }
 .contact-info-row {
   display: flex;
@@ -1384,18 +1436,18 @@ select:focus-visible {
 }
 .contact-info-row small {
   display: block;
-  font-size: 8px;
+  font-size: calc(13px * var(--type-labels));
   font-weight: 600;
   letter-spacing: 1.3px;
   color: var(--muted);
   margin-bottom: 4px;
 }
 .contact-info-row strong {
-  font-size: 15px;
+  font-size: calc(19px * var(--type-subtitles));
   font-weight: 500;
 }
 .contact-info-row p {
-  font-size: 11px;
+  font-size: calc(16px * var(--type-text));
 }
 .contact-information > .button {
   margin-top: 25px;
@@ -1404,7 +1456,7 @@ select:focus-visible {
   display: flex;
   gap: 18px;
   align-items: center;
-  font-size: 10px;
+  font-size: calc(15px * var(--type-labels));
   color: var(--muted);
   margin-top: 29px;
 }
@@ -1413,15 +1465,15 @@ select:focus-visible {
   background: var(--paper);
   border: 1px solid var(--line);
 }
-.contact-form > h2 {
+.contact-layout .contact-form > h2 {
   font-family: var(--body);
-  font-size: 20px;
+  font-size: calc(23px * var(--type-subtitles));
   line-height: 1.4;
   font-weight: 600;
 }
 .contact-form > p {
   color: var(--muted);
-  font-size: 11px;
+  font-size: calc(16px * var(--type-text));
   margin-top: 7px;
   margin-bottom: 25px;
 }
@@ -1437,7 +1489,7 @@ label {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  font-size: 11px;
+  font-size: calc(15px * var(--type-ui));
   font-weight: 600;
 }
 input,
@@ -1450,7 +1502,7 @@ textarea {
   background: white;
   width: 100%;
   min-height: 43px;
-  font-size: 12px;
+  font-size: calc(16px * var(--type-ui));
   line-height: 1.5;
 }
 textarea {
@@ -1460,7 +1512,7 @@ textarea {
 input::placeholder,
 textarea::placeholder {
   color: #8b9189;
-  font-size: 11px;
+  font-size: calc(15px * var(--type-ui));
   font-weight: 400;
 }
 .contact-form > .button {
@@ -1469,7 +1521,7 @@ textarea::placeholder {
   justify-content: space-between;
 }
 .contact-form .form-disclaimer {
-  font-size: 9px;
+  font-size: calc(14px * var(--type-labels));
   margin-bottom: 0;
   margin-top: 12px;
   line-height: 1.7;
@@ -1481,13 +1533,13 @@ textarea::placeholder {
   gap: 10px;
   padding: 15px;
   margin-top: 17px;
-  font-size: 11px;
+  font-size: calc(16px * var(--type-text));
 }
 .form-feedback svg {
   flex-shrink: 0;
 }
 .form-feedback p {
-  font-size: 10px;
+  font-size: calc(15px * var(--type-text));
   margin-top: 5px;
 }
 .locations-section {
@@ -1507,8 +1559,8 @@ textarea::placeholder {
 .locations-heading > p {
   color: var(--muted);
   max-width: 360px;
-  font-size: 13px;
-  line-height: 1.8;
+  font-size: calc(17px * var(--type-text));
+  line-height: 1.65;
 }
 .location-showcase {
   display: grid;
@@ -1538,7 +1590,7 @@ textarea::placeholder {
 .location-details-foot,
 .location-details-number,
 .location-map-topline {
-  font-size: 10px;
+  font-size: calc(15px * var(--type-labels));
   letter-spacing: 2px;
   font-weight: 700;
  }
@@ -1558,7 +1610,7 @@ textarea::placeholder {
   border: 1px solid #ffffff36;
   color: #dce1da;
   padding: 8px 10px;
-  font-size: 11px;
+  font-size: calc(15px * var(--type-ui));
 }
 .location-selector button span {
   color: var(--yellow);
@@ -1579,15 +1631,15 @@ textarea::placeholder {
   color: #aeb5ae;
 }
 .location-details h3 {
-  font: 700 clamp(42px, 4vw, 68px)/.93 var(--display);
+  font: 700 calc(clamp(42px, 4vw, 68px) * var(--type-titles))/.93 var(--display);
   text-transform: uppercase;
   margin: 22px 0 19px;
 }
 .location-details-main p {
   color: #c4cbc4;
   max-width: 310px;
-  line-height: 1.8;
-  font-size: 13px;
+  line-height: 1.65;
+  font-size: calc(17px * var(--type-text));
 }
 .location-directions {
   margin-top: 34px;
@@ -1644,7 +1696,7 @@ textarea::placeholder {
   padding: 13px 17px;
   background: var(--yellow);
   font-weight: 700;
-  font-size: 12px;
+  font-size: calc(16px * var(--type-ui));
   box-shadow: 0 5px 22px #141b1825;
 }
 .location-map-link:hover {
@@ -1663,13 +1715,13 @@ textarea::placeholder {
   gap: 20px;
 }
 .not-found > span {
-  font-size: 11px;
+  font-size: calc(16px * var(--type-text));
   color: var(--yellow);
   letter-spacing: 2px;
 }
 .not-found h1 {
   font-family: var(--display);
-  font-size: 60px;
+  font-size: calc(64px * var(--type-titles));
   max-width: 650px;
 }
 .not-found > p {
@@ -1685,7 +1737,7 @@ textarea::placeholder {
   border-left: 4px solid var(--yellow);
   padding: 16px 25px;
   box-shadow: 0 8px 30px #0003;
-  font-size: 12px;
+  font-size: calc(16px * var(--type-ui));
   max-width: calc(100% - 32px);
   z-index: 200;
   line-height: 1.6;
@@ -1730,6 +1782,7 @@ textarea::placeholder {
   left: 48px;
 }
 .login-brand img {
+  filter: drop-shadow(0 0 0.7px #ffffffd0) drop-shadow(0 0 0.7px #ffffff90);
   width: 177px;
   height: 100px;
   object-fit: contain;
@@ -1739,13 +1792,13 @@ textarea::placeholder {
   margin-top: 65px;
 }
 .login-visual-copy > span {
-  font-size: 9px;
+  font-size: calc(14px * var(--type-labels));
   letter-spacing: 2px;
   color: var(--yellow);
 }
 .login-visual-copy h1 {
   font-family: var(--display);
-  font-size: clamp(50px, 4.8vw, 76px);
+  font-size: calc(clamp(50px, 4.8vw, 76px) * var(--type-titles));
   font-weight: 600;
   line-height: 1;
   margin-top: 20px;
@@ -1755,8 +1808,8 @@ textarea::placeholder {
   color: var(--yellow);
 }
 .login-visual-copy p {
-  font-size: 12px;
-  line-height: 1.9;
+  font-size: calc(17px * var(--type-text));
+  line-height: 1.65;
   margin-top: 24px;
   color: #cbd0c8;
 }
@@ -1764,7 +1817,7 @@ textarea::placeholder {
   position: absolute;
   bottom: 35px;
   left: 60px;
-  font-size: 8px;
+  font-size: calc(13px * var(--type-labels));
   letter-spacing: 2px;
 }
 .login-form-side {
@@ -1777,7 +1830,7 @@ textarea::placeholder {
   display: flex;
   align-items: center;
   gap: 9px;
-  font-size: 11px;
+  font-size: calc(15px * var(--type-ui));
   color: var(--muted);
 }
 .back-link:hover {
@@ -1790,7 +1843,7 @@ textarea::placeholder {
   padding: 40px 0;
 }
 .demo-pill {
-  font-size: 8px;
+  font-size: 13px;
   letter-spacing: 1px;
   font-weight: 700;
   display: inline-flex;
@@ -1817,16 +1870,16 @@ textarea::placeholder {
   margin-bottom: 23px;
 }
 .login-form-container h2 {
-  font-size: 29px;
+  font-size: calc(32px * var(--type-subtitles));
   letter-spacing: -0.8px;
   font-weight: 600;
   line-height: 1.25;
 }
 .login-form-container > p {
-  font-size: 11px;
+  font-size: calc(16px * var(--type-text));
   color: var(--muted);
   margin-top: 11px;
-  line-height: 1.8;
+  line-height: 1.65;
 }
 .login-form-container form {
   display: flex;
@@ -1849,7 +1902,7 @@ textarea::placeholder {
   min-height: 45px;
   padding-left: 0;
   padding-right: 0;
-  font-size: 12px;
+  font-size: calc(16px * var(--type-ui));
 }
 .input-icon button {
   padding: 0;
@@ -1875,7 +1928,7 @@ textarea::placeholder {
   position: relative;
   background: white;
   padding: 0 12px;
-  font-size: 8px;
+  font-size: calc(13px * var(--type-labels));
   letter-spacing: 1px;
   color: var(--muted);
 }
@@ -1889,7 +1942,7 @@ textarea::placeholder {
   margin-top: 26px;
   border: 1px solid var(--line);
   color: var(--ink);
-  font-size: 12px;
+  font-size: calc(16px * var(--type-ui));
   font-weight: 600;
   transition: border-color .2s, background-color .2s;
 }
@@ -1904,30 +1957,31 @@ textarea::placeholder {
   gap: 7px;
   justify-content: center;
   align-items: center;
-  font-size: 9px;
+  font-size: calc(14px * var(--type-labels));
   margin-top: 15px;
 }
 .login-notice {
   padding: 13px;
   background: var(--paper);
-  font-size: 11px;
+  font-size: calc(16px * var(--type-text));
   color: #666f60;
 }
 .login-footer {
-  font-size: 9px;
-  color: #92988e;
+  font-size: calc(14px * var(--type-labels));
+  color: var(--soft);
   text-align: center;
 }
 /* Content management prototype */
 .dashboard {
   background: #f5f6f3;
   min-height: 100vh;
-  font-size: 12px;
+  font-size: 15px;
 }
 .admin-sidebar {
   position: fixed;
   inset: 0 auto 0 0;
-  width: 242px;
+  width: 256px;
+  overflow-y: auto;
   background: #fff;
   border-right: 1px solid var(--line);
   display: flex;
@@ -1946,11 +2000,11 @@ textarea::placeholder {
   object-fit: contain;
 }
 .sidebar-caption {
-  font-size: 8px;
-  letter-spacing: 1.2px;
-  color: #8d9389;
+  font-size: 13px;
+  letter-spacing: 0.4px;
+  color: var(--soft);
   font-weight: 600;
-  margin: 30px 14px 17px;
+  margin: 26px 14px 14px;
 }
 .admin-sidebar nav {
   display: flex;
@@ -1961,9 +2015,9 @@ textarea::placeholder {
   display: flex;
   align-items: center;
   gap: 12px;
-  font-size: 11px;
+  font-size: 15px;
   padding: 12px 14px;
-  color: #777e73;
+  color: var(--soft);
   position: relative;
 }
 .admin-sidebar nav > a > svg {
@@ -1997,21 +2051,21 @@ textarea::placeholder {
   margin-bottom: 21px;
 }
 .sidebar-demo .demo-pill {
-  font-size: 7px;
+  font-size: 12px;
   padding: 0;
   background: transparent;
 }
 .sidebar-demo p {
-  font-size: 10px;
+  font-size: 14px;
   line-height: 1.7;
-  color: #7c8476;
+  color: var(--soft);
   margin-top: 9px;
 }
 .sidebar-demo > button {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 9px;
+  font-size: 13px;
   margin-top: 13px;
   padding: 0;
   text-decoration: underline;
@@ -2022,14 +2076,14 @@ textarea::placeholder {
   align-items: center;
   gap: 10px;
   padding: 10px 13px;
-  font-size: 10px;
-  color: #77806f;
+  font-size: 14px;
+  color: var(--soft);
 }
 .sidebar-bottom > a > svg:last-child:not(:first-child) {
   margin-left: auto;
 }
 .admin-main {
-  margin-left: 242px;
+  margin-left: 256px;
 }
 .admin-topbar {
   height: 77px;
@@ -2047,8 +2101,8 @@ textarea::placeholder {
   gap: 13px;
 }
 .admin-topbar > div:first-child {
-  font-size: 10px;
-  color: #8a9086;
+  font-size: 14px;
+  color: var(--soft);
 }
 .admin-topbar strong {
   font-weight: 500;
@@ -2058,7 +2112,7 @@ textarea::placeholder {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 9px;
+  font-size: 13px;
   margin-right: 10px;
 }
 .admin-avatar {
@@ -2069,15 +2123,15 @@ textarea::placeholder {
   place-items: center;
   background: var(--yellow);
   font-weight: 700;
-  font-size: 12px;
+  font-size: 15px;
 }
 .admin-user {
-  font-size: 10px;
+  font-size: 14px;
   line-height: 1.5;
 }
 .admin-user small {
-  font-size: 9px;
-  color: #959c8d;
+  font-size: 13px;
+  color: var(--soft);
   display: block;
 }
 .admin-menu-button {
@@ -2096,15 +2150,15 @@ textarea::placeholder {
   margin-bottom: 29px;
 }
 .admin-title p {
-  color: #8b9383;
-  font-size: 8px;
+  color: var(--soft);
+  font-size: 13px;
   letter-spacing: 1.4px;
   font-weight: 600;
   margin-bottom: 8px;
 }
 .admin-title h1 {
   font-family: var(--body);
-  font-size: 26px;
+  font-size: 29px;
   letter-spacing: -0.7px;
   font-weight: 600;
   line-height: 1.3;
@@ -2116,8 +2170,8 @@ textarea::placeholder {
   border: 1px solid #dce2d6;
   background: white;
   padding: 5px 10px;
-  font-size: 8px;
-  color: #7d8972;
+  font-size: 13px;
+  color: var(--soft);
   white-space: nowrap;
 }
 .local-badge > span {
@@ -2139,27 +2193,27 @@ textarea::placeholder {
   z-index: 3;
 }
 .dashboard-welcome > div > span {
-  font-size: 8px;
+  font-size: 13px;
   color: var(--yellow);
   letter-spacing: 1.7px;
 }
 .dashboard-welcome h2 {
   font-family: var(--display);
-  font-size: 44px;
+  font-size: 46px;
   font-weight: 600;
   margin-top: 14px;
   line-height: 1;
 }
 .dashboard-welcome p {
-  font-size: 11px;
-  line-height: 1.8;
+  font-size: 15px;
+  line-height: 1.65;
   color: #b9c0b3;
   margin-top: 16px;
 }
 .dashboard-welcome .button {
   margin-top: 22px;
   min-height: 40px;
-  font-size: 10px;
+  font-size: 14px;
   padding: 0 16px;
 }
 .dashboard-welcome > img {
@@ -2183,7 +2237,7 @@ textarea::placeholder {
   right: 21px;
   bottom: 15px;
   z-index: 2;
-  font-size: 8px;
+  font-size: 13px;
   color: white;
   letter-spacing: 3px;
 }
@@ -2214,15 +2268,15 @@ textarea::placeholder {
   stroke-width: 1.5;
 }
 .stats-grid small {
-  font-size: 7px;
+  font-size: 12px;
   letter-spacing: 0.9px;
-  color: #89927d;
+  color: var(--soft);
   font-weight: 600;
   display: block;
   line-height: 1.5;
 }
 .stats-grid strong {
-  font-size: 30px;
+  font-size: 33px;
   line-height: 1.4;
   font-weight: 500;
   display: block;
@@ -2230,8 +2284,8 @@ textarea::placeholder {
   margin-top: 5px;
 }
 .stats-grid p {
-  font-size: 8px;
-  color: #8a9380;
+  font-size: 13px;
+  color: var(--soft);
   margin-top: 1px;
 }
 .dashboard-section-title {
@@ -2242,13 +2296,13 @@ textarea::placeholder {
   margin: 34px 0 17px;
 }
 .dashboard-section-title h2 {
-  font-size: 16px;
+  font-size: 19px;
   font-weight: 600;
   letter-spacing: -0.3px;
 }
 .dashboard-section-title > span {
-  font-size: 9px;
-  color: #8f9787;
+  font-size: 13px;
+  color: var(--soft);
 }
 .quick-grid {
   display: grid;
@@ -2279,19 +2333,19 @@ textarea::placeholder {
   color: #9da492;
 }
 .quick-card h3 {
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 600;
   margin-top: 19px;
 }
 .quick-card p {
-  font-size: 10px;
-  color: #929984;
-  line-height: 1.85;
+  font-size: 14px;
+  color: var(--soft);
+  line-height: 1.65;
   margin-top: 9px;
   max-width: 220px;
 }
 .quick-card > span {
-  font-size: 10px;
+  font-size: 14px;
   font-weight: 600;
   display: flex;
   align-items: center;
@@ -2312,31 +2366,31 @@ textarea::placeholder {
   flex-shrink: 0;
 }
 .prototype-info h3 {
-  font-size: 11px;
+  font-size: 15px;
   font-weight: 600;
 }
 .prototype-info p {
-  font-size: 9px;
-  color: #89937b;
-  line-height: 1.8;
+  font-size: 13px;
+  color: var(--soft);
+  line-height: 1.65;
   margin-top: 5px;
   max-width: 660px;
 }
 .prototype-info > span {
   margin-left: auto;
-  font-size: 7px;
+  font-size: 12px;
   white-space: nowrap;
   border: 1px solid #d8dfcc;
   padding: 6px 8px;
-  color: #788565;
+  color: var(--soft);
   letter-spacing: 0.6px;
 }
 .admin-footer {
   padding: 27px 0;
   display: flex;
   justify-content: space-between;
-  font-size: 8px;
-  color: #9aa28f;
+  font-size: 13px;
+  color: var(--soft);
   margin-top: 30px;
   border-top: 1px solid var(--line);
   gap: 20px;
@@ -2369,14 +2423,14 @@ textarea::placeholder {
   flex-shrink: 0;
 }
 .panel-heading h2 {
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 600;
   line-height: 1.5;
 }
 .panel-heading p {
-  font-size: 9px;
+  font-size: 13px;
   line-height: 1.7;
-  color: #919a85;
+  color: var(--soft);
   margin-top: 3px;
 }
 .admin-form {
@@ -2389,13 +2443,13 @@ textarea::placeholder {
   display: grid;
 }
 .admin-form label {
-  font-size: 10px;
+  font-size: 14px;
   gap: 8px;
 }
 .admin-form input,
 .admin-form textarea,
 .admin-form select {
-  font-size: 11px;
+  font-size: 15px;
   min-height: 41px;
   padding: 11px 12px;
 }
@@ -2412,6 +2466,7 @@ textarea::placeholder {
   flex-shrink: 0;
   background: var(--paper);
   display: grid;
+  grid-template: 100% / 100%;
   place-items: center;
   border: 1px solid var(--line);
   overflow: hidden;
@@ -2422,12 +2477,12 @@ textarea::placeholder {
   object-fit: contain;
 }
 .image-upload strong {
-  font-size: 10px;
+  font-size: 14px;
   display: block;
 }
 .image-upload p {
-  font-size: 8px;
-  color: #909a82;
+  font-size: 13px;
+  color: var(--soft);
   line-height: 1.6;
   margin-top: 7px;
   margin-bottom: 13px;
@@ -2462,8 +2517,8 @@ textarea::placeholder {
 }
 .editor-preview > span,
 .contact-preview > span {
-  font-size: 8px;
-  color: #929b86;
+  font-size: 13px;
+  color: var(--soft);
   letter-spacing: 1px;
   font-weight: 600;
   display: block;
@@ -2476,12 +2531,12 @@ textarea::placeholder {
   padding: 35px 20px;
 }
 .mini-hero > small {
-  font-size: 5px;
+  font-size: 11px;
   letter-spacing: 0.8px;
   color: var(--yellow);
 }
 .mini-hero h2 {
-  font-size: 29px;
+  font-size: 32px;
   font-family: var(--display);
   font-weight: 600;
   line-height: 1.02;
@@ -2494,15 +2549,15 @@ textarea::placeholder {
   color: var(--yellow);
 }
 .mini-hero p {
-  font-size: 7px;
+  font-size: 12px;
   color: #c9d0c0;
-  line-height: 1.8;
+  line-height: 1.65;
   margin-top: 13px;
 }
 .mini-button {
   display: inline-flex;
   gap: 10px;
-  font-size: 6px;
+  font-size: 12px;
   align-items: center;
   background: var(--yellow);
   color: var(--ink);
@@ -2510,13 +2565,15 @@ textarea::placeholder {
   margin-top: 18px;
 }
 .editor-preview > p {
-  font-size: 9px;
-  line-height: 1.8;
-  color: #929b86;
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--soft);
   margin-top: 15px;
 }
 .editor-preview > .text-link {
-  font-size: 9px;
+  display: flex;
+  width: fit-content;
+  font-size: 13px;
   margin-top: 14px;
 }
 .save-bar {
@@ -2533,12 +2590,12 @@ textarea::placeholder {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 9px;
-  color: #949d88;
+  font-size: 13px;
+  color: var(--soft);
 }
 .save-bar .button {
   min-height: 41px;
-  font-size: 10px;
+  font-size: 14px;
   gap: 11px;
 }
 .contact-editor-columns {
@@ -2554,9 +2611,9 @@ textarea::placeholder {
 }
 .panel-footnote {
   padding: 0 25px 24px;
-  font-size: 9px;
-  color: #909a82;
-  line-height: 1.8;
+  font-size: 13px;
+  color: var(--soft);
+  line-height: 1.65;
 }
 .location-editor {
   border: 1px solid var(--line);
@@ -2571,7 +2628,7 @@ textarea::placeholder {
   align-items: center;
 }
 .location-editor-title strong {
-  font-size: 11px;
+  font-size: 15px;
 }
 .icon-button {
   width: 32px;
@@ -2596,15 +2653,15 @@ textarea::placeholder {
   margin-bottom: 13px;
 }
 .contact-preview > h3 {
-  font-size: 20px;
+  font-size: 22px;
   font-weight: 500;
   letter-spacing: -0.5px;
   overflow-wrap: anywhere;
 }
 .contact-preview > p {
-  font-size: 9px;
-  color: #848f74;
-  line-height: 1.9;
+  font-size: 13px;
+  color: var(--soft);
+  line-height: 1.65;
   margin-top: 8px;
   overflow-wrap: anywhere;
 }
@@ -2615,7 +2672,7 @@ textarea::placeholder {
 }
 .contact-preview strong {
   display: block;
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 600;
 }
 .catalog-admin-header {
@@ -2626,17 +2683,17 @@ textarea::placeholder {
   margin-bottom: 25px;
 }
 .catalog-admin-header h2 {
-  font-size: 16px;
+  font-size: 19px;
   line-height: 1.4;
   font-weight: 600;
 }
 .catalog-admin-header p {
-  font-size: 10px;
-  color: #949d87;
+  font-size: 14px;
+  color: var(--soft);
   margin-top: 6px;
 }
 .catalog-admin-header .button {
-  font-size: 10px;
+  font-size: 14px;
   min-height: 42px;
   padding: 0 15px;
   gap: 10px;
@@ -2649,7 +2706,7 @@ textarea::placeholder {
   align-items: center;
 }
 .admin-catalog-toolbar .filter-tabs > button {
-  font-size: 8px;
+  font-size: 13px;
   padding: 7px 11px;
   min-height: 34px;
 }
@@ -2661,7 +2718,7 @@ textarea::placeholder {
   min-height: 34px;
 }
 .admin-catalog-toolbar .search-field input {
-  font-size: 9px;
+  font-size: 13px;
   min-height: 32px;
 }
 .table-scroll {
@@ -2676,18 +2733,18 @@ textarea::placeholder {
 .catalog-table th {
   background: var(--paper);
   padding: 13px 20px;
-  font-size: 7px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 1px;
-  color: #8b967c;
+  color: var(--soft);
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
 }
 .catalog-table td {
   padding: 18px 20px;
   border-bottom: 1px solid var(--line);
-  font-size: 9px;
-  color: #8c967c;
+  font-size: 13px;
+  color: var(--soft);
 }
 .catalog-table th:first-child {
   width: 46%;
@@ -2707,14 +2764,14 @@ textarea::placeholder {
 }
 .table-product strong {
   display: block;
-  font-size: 11px;
+  font-size: 15px;
   color: var(--ink);
   font-weight: 600;
 }
 .table-product span {
   display: block;
-  font-size: 8px;
-  color: #98a086;
+  font-size: 13px;
+  color: var(--soft);
   max-width: 200px;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -2722,7 +2779,7 @@ textarea::placeholder {
   margin-top: 5px;
 }
 .visibility-badge {
-  font-size: 8px;
+  font-size: 13px;
   display: inline-flex;
   gap: 5px;
   align-items: center;
@@ -2761,29 +2818,29 @@ textarea::placeholder {
   justify-content: space-between;
   gap: 20px;
   padding: 15px 20px;
-  font-size: 8px;
-  color: #9aa58c;
+  font-size: 13px;
+  color: var(--soft);
 }
 .admin-empty {
   background: white;
   padding: 45px 20px;
 }
 .admin-empty h3 {
-  font-size: 16px;
+  font-size: 19px;
 }
 .admin-empty p {
-  font-size: 10px;
+  font-size: 14px;
 }
 .product-editor {
   padding: 32px;
 }
 .product-editor > .eyebrow {
-  font-size: 8px;
+  font-size: 13px;
   margin-top: 10px;
 }
 .product-editor > h2 {
   font-family: var(--body);
-  font-size: 25px;
+  font-size: 27px;
   line-height: 1.4;
   margin-top: 10px;
   letter-spacing: -0.6px;
@@ -2811,7 +2868,7 @@ textarea::placeholder {
   accent-color: #b88400;
 }
 .field-hint {
-  font-size: 9px;
+  font-size: 13px;
   color: #8e7444;
 }
 .modal-actions {
@@ -2823,7 +2880,7 @@ textarea::placeholder {
   margin-top: 5px;
 }
 .modal-actions .button {
-  font-size: 10px;
+  font-size: 14px;
   min-height: 42px;
   gap: 10px;
   padding: 0 17px;
@@ -2836,22 +2893,22 @@ textarea::placeholder {
 }
 .delete-confirm > h2 {
   font-family: var(--body);
-  font-size: 24px;
+  font-size: 26px;
   font-weight: 600;
   line-height: 1.3;
   margin-top: 21px;
 }
 .delete-confirm > p {
-  font-size: 12px;
+  font-size: 15px;
   color: var(--muted);
-  line-height: 1.85;
+  line-height: 1.65;
   margin: 18px 0 26px;
 }
 .sidebar-backdrop {
   display: none;
 }
 .solutions-inner .solutions-intro > strong {
-  font-size: 24px;
+  font-size: calc(27px * var(--type-subtitles));
 }
 .search-field {
   flex-direction: row;
@@ -2864,10 +2921,10 @@ textarea::placeholder {
 }
 .library-toggle {
   display: block;
-  font-size: 9px;
+  font-size: 13px;
   text-decoration: underline;
   text-underline-offset: 3px;
-  color: #6e785f;
+  color: var(--soft);
   margin-top: 10px;
   padding: 0;
 }
@@ -2947,15 +3004,15 @@ textarea::placeholder {
   gap: 12px;
 }
 .category-admin-section summary strong {
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 600;
 }
 .category-admin-section summary > span {
   display: flex;
   gap: 9px;
   align-items: center;
-  font-size: 9px;
-  color: #8d977f;
+  font-size: 13px;
+  color: var(--soft);
 }
 .category-admin-section[open] > summary {
   border-bottom: 1px solid var(--line);
@@ -2982,28 +3039,27 @@ textarea::placeholder {
   object-fit: contain;
 }
 .category-admin-grid h3 {
-  font-size: 11px;
+  font-size: 15px;
   margin-top: 12px;
   font-weight: 600;
 }
 .category-admin-grid p {
-  font-size: 9px;
+  font-size: 13px;
   color: var(--muted);
   margin-top: 5px;
-  line-height: 1.8;
+  line-height: 1.65;
 }
 .category-admin-grid .text-link {
-  font-size: 9px;
+  font-size: 13px;
   gap: 8px;
   margin-top: 12px;
 }
 @media (min-width: 1700px) {
   .hero {
-    height: 770px;
-    max-height: none;
+    min-height: 770px;
   }
   .hero h1 {
-    font-size: 102px;
+    font-size: calc(109px * var(--type-titles));
   }
   .hero-caption {
     right: max(56px, calc((100vw - 1320px) / 2));
@@ -3043,33 +3099,33 @@ textarea::placeholder {
     left: 36px;
   }
   .hero h1 {
-    font-size: 82px;
+    font-size: calc(88px * var(--type-titles));
   }
   .solutions-inner > a {
     padding: 8px 15px;
     gap: 10px;
   }
   .solutions-inner strong {
-    font-size: 10px;
+    font-size: calc(15px * var(--type-text));
   }
   .solutions-intro > strong {
-    font-size: 22px;
+    font-size: calc(25px * var(--type-subtitles));
   }
   .about-section {
     gap: 50px;
   }
   .section h2 {
-    font-size: 47px;
+    font-size: calc(50px * var(--type-titles));
   }
   .category-content {
     left: 20px;
     right: 20px;
   }
   .category-content h3 {
-    font-size: 27px;
+    font-size: calc(30px * var(--type-subtitles));
   }
   .category-content p {
-    font-size: 9px;
+    font-size: calc(14px * var(--type-text));
   }
   .category-2 > img {
     padding-left: 45px;
@@ -3085,11 +3141,11 @@ textarea::placeholder {
     gap: 50px;
   }
   .admin-sidebar {
-    width: 215px;
+    width: 236px;
     padding: 0 15px;
   }
   .admin-main {
-    margin-left: 215px;
+    margin-left: 236px;
   }
   .admin-content {
     padding-left: 28px;
@@ -3164,10 +3220,10 @@ textarea::placeholder {
   }
   .main-nav > a,
   .nav-dropdown > summary {
-    font-size: 11px;
+    font-size: calc(15px * min(var(--type-ui), var(--nav-cap)));
   }
   .nav-actions .button {
-    font-size: 10px;
+    font-size: calc(15px * min(var(--type-ui), var(--nav-cap)));
     padding: 0 12px;
     gap: 10px;
   }
@@ -3182,11 +3238,10 @@ textarea::placeholder {
     width: 118px;
   }
   .hero {
-    min-height: 610px;
-    height: 640px;
+    min-height: 640px;
   }
   .hero h1 {
-    font-size: 75px;
+    font-size: calc(80px * var(--type-titles));
   }
   .hero-caption {
     right: 24px;
@@ -3214,7 +3269,7 @@ textarea::placeholder {
     margin: 0;
   }
   .solutions-intro > strong {
-    font-size: 20px;
+    font-size: calc(23px * var(--type-subtitles));
   }
   .solutions-inner > a {
     padding: 8px 14px;
@@ -3239,14 +3294,14 @@ textarea::placeholder {
     bottom: 20px;
   }
   .category-content h3 {
-    font-size: 25px;
+    font-size: calc(28px * var(--type-subtitles));
   }
   .category-content p {
     display: none;
   }
   .category-number {
     left: 17px;
-    font-size: 7px;
+    font-size: calc(12px * var(--type-labels));
   }
   .square-arrow {
     height: 29px;
@@ -3262,17 +3317,17 @@ textarea::placeholder {
     height: 170px;
   }
   .service-card h3 {
-    font-size: 25px;
+    font-size: calc(28px * var(--type-subtitles));
   }
-  .service-card > p {
-    font-size: 11px;
+  .service-card p {
+    font-size: calc(16px * var(--type-text));
   }
   .service-tag {
-    font-size: 7px !important;
+    font-size: calc(12px * var(--type-labels)) !important;
     letter-spacing: 1px;
   }
   .section h2 {
-    font-size: 43px;
+    font-size: calc(46px * var(--type-titles));
   }
   .about-section {
     gap: 37px;
@@ -3288,13 +3343,13 @@ textarea::placeholder {
     gap: 12px;
   }
   .about-corner strong {
-    font-size: 20px;
+    font-size: calc(23px * var(--type-subtitles));
   }
   .about-corner > span {
-    font-size: 8px;
+    font-size: calc(13px * var(--type-labels));
   }
   .about-copy > p:not(.eyebrow) {
-    font-size: 11px;
+    font-size: calc(16px * var(--type-text));
     margin-top: 15px;
   }
   .about-values {
@@ -3302,11 +3357,11 @@ textarea::placeholder {
     margin: 19px 0 24px;
   }
   .about-values > span {
-    font-size: 10px;
+    font-size: calc(15px * var(--type-labels));
     gap: 9px;
   }
   .about-copy .button {
-    font-size: 10px;
+    font-size: calc(15px * var(--type-ui));
     gap: 12px;
     padding: 0 17px;
   }
@@ -3321,7 +3376,7 @@ textarea::placeholder {
     gap: 30px;
   }
   .process-section h2 {
-    font-size: 40px;
+    font-size: calc(43px * var(--type-titles));
   }
   .footer-grid {
     grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
@@ -3338,10 +3393,10 @@ textarea::placeholder {
     max-width: 300px;
   }
   .contact-cta h2 {
-    font-size: 43px;
+    font-size: calc(46px * var(--type-titles));
   }
   .contact-cta .button {
-    font-size: 10px;
+    font-size: calc(15px * var(--type-ui));
     padding: 0 17px;
     gap: 15px;
   }
@@ -3352,10 +3407,10 @@ textarea::placeholder {
     padding: 25px;
   }
   .contact-information h2 {
-    font-size: 38px;
+    font-size: calc(41px * var(--type-titles));
   }
   .contact-info-row strong {
-    font-size: 12px;
+    font-size: calc(17px * var(--type-text));
   }
   .contact-info-row {
     gap: 12px;
@@ -3390,13 +3445,13 @@ textarea::placeholder {
     left: 35px;
   }
   .login-visual-copy h1 {
-    font-size: 53px;
+    font-size: calc(57px * var(--type-titles));
   }
   .login-form-container h2 {
-    font-size: 25px;
+    font-size: calc(28px * var(--type-subtitles));
   }
   .admin-sidebar {
-    width: 190px;
+    width: 218px;
     padding: 0 12px;
   }
   .admin-logo {
@@ -3405,7 +3460,7 @@ textarea::placeholder {
     justify-content: center;
   }
   .admin-sidebar nav > a {
-    font-size: 10px;
+    font-size: 14px;
     padding: 12px 10px;
     gap: 9px;
   }
@@ -3413,12 +3468,12 @@ textarea::placeholder {
     left: -12px;
   }
   .sidebar-caption {
-    font-size: 7px;
+    font-size: 12px;
     margin-left: 9px;
     letter-spacing: 0.8px;
   }
   .admin-main {
-    margin-left: 190px;
+    margin-left: 218px;
   }
   .admin-content {
     padding: 28px 22px 0;
@@ -3430,13 +3485,13 @@ textarea::placeholder {
     display: none;
   }
   .admin-title h1 {
-    font-size: 23px;
+    font-size: 25px;
   }
   .dashboard-welcome {
     padding: 29px;
   }
   .dashboard-welcome h2 {
-    font-size: 39px;
+    font-size: 41px;
   }
   .stats-grid {
     gap: 10px;
@@ -3449,14 +3504,14 @@ textarea::placeholder {
     display: none;
   }
   .stats-grid small {
-    font-size: 6px;
+    font-size: 12px;
     letter-spacing: 0.6px;
   }
   .stats-grid p {
-    font-size: 7px;
+    font-size: 12px;
   }
   .stats-grid strong {
-    font-size: 27px;
+    font-size: 30px;
   }
   .quick-grid {
     gap: 10px;
@@ -3469,10 +3524,10 @@ textarea::placeholder {
     top: 21px;
   }
   .quick-card h3 {
-    font-size: 10px;
+    font-size: 14px;
   }
   .quick-card p {
-    font-size: 9px;
+    font-size: 13px;
   }
   .prototype-info {
     padding: 17px;
@@ -3488,17 +3543,17 @@ textarea::placeholder {
     padding: 30px;
   }
   .mini-hero h2 {
-    font-size: 38px;
+    font-size: 40px;
   }
   .mini-hero > small {
-    font-size: 7px;
+    font-size: 12px;
   }
   .mini-hero p {
-    font-size: 9px;
+    font-size: 13px;
     max-width: 350px;
   }
   .mini-button {
-    font-size: 8px;
+    font-size: 13px;
     padding: 10px;
   }
   .contact-editor-columns {
@@ -3513,16 +3568,16 @@ textarea::placeholder {
     height: 95px;
   }
   .catalog-admin-header h2 {
-    font-size: 14px;
+    font-size: 17px;
   }
   .catalog-admin-header p {
-    font-size: 9px;
+    font-size: 13px;
   }
   .save-bar {
     padding: 17px;
   }
   .save-bar > span {
-    font-size: 8px;
+    font-size: 13px;
   }
   .admin-title {
     margin-bottom: 23px;
@@ -3534,7 +3589,7 @@ textarea::placeholder {
     height: 230px;
   }
   .product-content h2 {
-    font-size: 28px;
+    font-size: calc(31px * var(--type-subtitles));
   }
 }
 @media (max-width: 740px) {
@@ -3542,7 +3597,7 @@ textarea::placeholder {
     width: calc(100% - 40px);
   }
   .topbar {
-    font-size: 8px;
+    font-size: calc(13px * var(--type-labels));
   }
   .topbar-inner {
     min-height: 29px;
@@ -3557,7 +3612,7 @@ textarea::placeholder {
     gap: 0;
   }
   .topbar-inner a {
-    font-size: 8px;
+    font-size: calc(13px * var(--type-labels));
     gap: 5px;
   }
   .topbar-inner a svg {
@@ -3599,7 +3654,7 @@ textarea::placeholder {
     min-height: 36px;
     padding: 0 12px;
     gap: 10px;
-    font-size: 9px;
+    font-size: calc(14px * min(var(--type-ui), var(--nav-cap)));
   }
   .nav-actions .button > svg {
     width: 14px;
@@ -3626,7 +3681,7 @@ textarea::placeholder {
   .main-nav > a,
   .nav-dropdown > summary {
     min-height: 42px;
-    font-size: 13px;
+    font-size: calc(17px * min(var(--type-ui), var(--nav-cap)));
     height: auto;
   }
   .main-nav > a:after,
@@ -3644,14 +3699,12 @@ textarea::placeholder {
   }
   .nav-panel a {
     padding: 10px 5px;
-    font-size: 11px;
+    font-size: calc(15px * var(--type-ui));
   }
   .hero {
-    min-height: 610px;
-    height: calc(100svh - 104px);
-    max-height: 750px;
+    min-height: clamp(610px, calc(100svh - 104px), 750px);
   }
-  .hero-photo {
+  .hero-photo img {
     object-position: 62% 50%;
   }
   .hero-shade {
@@ -3660,11 +3713,11 @@ textarea::placeholder {
       linear-gradient(0deg, #10191460, transparent);
   }
   .hero-content {
-    padding-top: 28px;
-    padding-bottom: 60px;
+    padding-top: 40px;
+    padding-bottom: 88px;
   }
   .hero .eyebrow {
-    font-size: 7px;
+    font-size: calc(12px * var(--type-labels));
     letter-spacing: 1.7px;
     margin-bottom: 22px;
     gap: 10px;
@@ -3673,15 +3726,15 @@ textarea::placeholder {
     width: 18px;
   }
   .hero h1 {
-    font-size: clamp(53px, 10vw, 74px);
+    font-size: calc(clamp(53px, 10vw, 74px) * var(--type-titles));
     letter-spacing: 0;
     line-height: 1;
     max-width: 100%;
   }
   .hero-description {
     max-width: 330px;
-    font-size: 12px;
-    line-height: 1.85;
+    font-size: calc(17px * var(--type-text));
+    line-height: 1.65;
     margin-top: 23px;
   }
   .hero-buttons {
@@ -3690,13 +3743,13 @@ textarea::placeholder {
     flex-wrap: wrap;
   }
   .hero-buttons .button {
-    font-size: 10px;
+    font-size: calc(15px * var(--type-ui));
     min-height: 44px;
     padding: 0 17px;
     gap: 18px;
   }
   .hero-service-link {
-    font-size: 9px;
+    font-size: calc(14px * var(--type-ui));
     gap: 8px;
   }
   .hero-service-link > span {
@@ -3708,18 +3761,18 @@ textarea::placeholder {
     width: 14px;
   }
   .hero-note {
-    font-size: 9px;
+    font-size: calc(14px * var(--type-labels));
     margin-top: 34px;
   }
   .hero-scroll {
     left: 20px;
     bottom: 21px;
-    font-size: 7px;
+    font-size: calc(12px * var(--type-labels));
   }
   .hero-caption {
     right: 20px;
     bottom: 23px;
-    font-size: 7px;
+    font-size: calc(12px * var(--type-labels));
   }
   .hero-caption svg {
     width: 16px;
@@ -3735,10 +3788,10 @@ textarea::placeholder {
     padding-bottom: 14px;
   }
   .solutions-intro > span {
-    font-size: 7px;
+    font-size: calc(12px * var(--type-labels));
   }
   .solutions-intro > strong {
-    font-size: 20px;
+    font-size: calc(23px * var(--type-subtitles));
   }
   .solutions-inner > a {
     border-left: 0;
@@ -3760,10 +3813,10 @@ textarea::placeholder {
     justify-content: space-between;
   }
   .solutions-inner > a span {
-    font-size: 9px;
+    font-size: calc(14px * var(--type-text));
   }
   .solutions-inner strong {
-    font-size: 11px;
+    font-size: calc(16px * var(--type-text));
   }
   .solutions-inner > a > svg:first-child {
     width: 23px;
@@ -3778,10 +3831,10 @@ textarea::placeholder {
     margin-bottom: 25px;
   }
   .section h2 {
-    font-size: 43px;
+    font-size: calc(46px * var(--type-titles));
   }
   .eyebrow {
-    font-size: 8px;
+    font-size: calc(13px * var(--type-labels));
     letter-spacing: 1.4px;
     margin-bottom: 14px;
   }
@@ -3793,7 +3846,7 @@ textarea::placeholder {
     gap: 17px;
   }
   .section-heading-aside > p {
-    font-size: 10px;
+    font-size: calc(15px * var(--type-text));
     margin: 0;
     max-width: 200px;
   }
@@ -3801,7 +3854,7 @@ textarea::placeholder {
     display: none;
   }
   .section-heading-aside > .text-link {
-    font-size: 9px;
+    font-size: calc(14px * var(--type-ui));
     gap: 8px;
     white-space: nowrap;
   }
@@ -3816,11 +3869,11 @@ textarea::placeholder {
     height: 330px;
   }
   .category-content h3 {
-    font-size: 34px;
+    font-size: calc(36px * var(--type-subtitles));
   }
   .category-content p {
     display: block;
-    font-size: 10px;
+    font-size: calc(15px * var(--type-text));
     margin-top: 5px;
   }
   .category-content {
@@ -3829,7 +3882,7 @@ textarea::placeholder {
     bottom: 25px;
   }
   .category-number {
-    font-size: 8px;
+    font-size: calc(13px * var(--type-labels));
     left: 23px;
     top: 21px;
   }
@@ -3848,18 +3901,18 @@ textarea::placeholder {
     height: 240px;
   }
   .service-card h3 {
-    font-size: 30px;
+    font-size: calc(33px * var(--type-subtitles));
   }
-  .service-card > p {
-    font-size: 12px;
+  .service-card p {
+    font-size: calc(17px * var(--type-text));
     max-width: 100%;
     margin-top: 10px;
   }
   .service-tag {
     margin-top: 20px !important;
-    font-size: 8px !important;
+    font-size: calc(13px * var(--type-labels)) !important;
   }
-  .service-card > .text-link {
+  .service-card .text-link {
     margin-top: 17px;
   }
   .services-section .section-heading-aside {
@@ -3883,21 +3936,21 @@ textarea::placeholder {
     padding: 18px 22px;
   }
   .about-corner strong {
-    font-size: 21px;
+    font-size: calc(24px * var(--type-subtitles));
   }
   .about-copy > p:not(.eyebrow) {
-    font-size: 12px;
+    font-size: calc(17px * var(--type-text));
     margin-top: 20px;
   }
   .about-values > span {
-    font-size: 11px;
+    font-size: calc(16px * var(--type-text));
   }
   .about-values {
     gap: 14px;
     margin: 24px 0 28px;
   }
   .about-copy .button {
-    font-size: 11px;
+    font-size: calc(15px * var(--type-ui));
     min-height: 45px;
   }
   .process-section {
@@ -3907,7 +3960,7 @@ textarea::placeholder {
     gap: 25px;
   }
   .process-section h2 {
-    font-size: 39px;
+    font-size: calc(42px * var(--type-titles));
     max-width: 300px;
   }
   .process-steps {
@@ -3920,7 +3973,7 @@ textarea::placeholder {
     column-gap: 17px;
   }
   .process-step > span {
-    font-size: 30px;
+    font-size: calc(33px * var(--type-subtitles));
     grid-row: 1/3;
     border-bottom: 0;
     border-right: 1px solid #d5d9d0;
@@ -3932,12 +3985,12 @@ textarea::placeholder {
     display: none;
   }
   .process-step h3 {
-    font-size: 12px;
+    font-size: calc(17px * var(--type-text));
     align-self: end;
   }
   .process-step p {
     margin-top: 4px;
-    font-size: 10px;
+    font-size: calc(15px * var(--type-text));
   }
   .contact-cta {
     padding: 36px 0;
@@ -3948,11 +4001,11 @@ textarea::placeholder {
     gap: 24px;
   }
   .contact-cta p {
-    font-size: 8px;
+    font-size: calc(13px * var(--type-text));
     letter-spacing: 1px;
   }
   .contact-cta h2 {
-    font-size: 43px;
+    font-size: calc(46px * var(--type-titles));
   }
   .contact-cta .button {
     min-height: 44px;
@@ -3977,13 +4030,13 @@ textarea::placeholder {
     height: 64px;
   }
   .footer-grid > div > a {
-    font-size: 10px;
+    font-size: calc(15px * var(--type-labels));
   }
   .site-footer h3 {
-    font-size: 11px;
+    font-size: calc(16px * var(--type-text));
   }
   .footer-bottom {
-    font-size: 8px;
+    font-size: calc(13px * var(--type-labels));
     flex-direction: column;
     gap: 8px;
     padding-bottom: 16px;
@@ -4001,15 +4054,15 @@ textarea::placeholder {
     padding: 20px 0 40px;
   }
   .breadcrumb {
-    font-size: 9px;
+    font-size: calc(14px * var(--type-labels));
     margin-bottom: 28px;
   }
   .page-heading h1 {
-    font-size: 46px;
+    font-size: calc(49px * var(--type-titles));
     max-width: 540px;
   }
   .page-heading > .container > p:last-child {
-    font-size: 11px;
+    font-size: calc(16px * var(--type-text));
     margin-top: 19px;
   }
   .heading-lines {
@@ -4027,12 +4080,12 @@ textarea::placeholder {
     gap: 5px;
   }
   .filter-tabs > button {
-    font-size: 9px;
+    font-size: calc(14px * var(--type-ui));
     padding: 8px 10px;
     min-height: 35px;
   }
   .catalog-count {
-    font-size: 8px;
+    font-size: calc(13px * var(--type-labels));
     align-items: flex-start;
     padding: 20px 0;
   }
@@ -4051,10 +4104,10 @@ textarea::placeholder {
     padding: 23px;
   }
   .product-content h2 {
-    font-size: 30px;
+    font-size: calc(33px * var(--type-subtitles));
   }
   .product-content p {
-    font-size: 11px;
+    font-size: calc(16px * var(--type-text));
   }
   .catalog-help {
     padding: 22px;
@@ -4066,23 +4119,23 @@ textarea::placeholder {
     gap: 15px;
   }
   .catalog-help h3 {
-    font-size: 12px;
+    font-size: calc(17px * var(--type-text));
   }
   .catalog-help p {
-    font-size: 10px;
+    font-size: calc(15px * var(--type-text));
   }
   .catalog-help .button {
-    font-size: 10px;
+    font-size: calc(15px * var(--type-ui));
     min-height: 42px;
   }
   .empty-state {
     padding: 45px 20px;
   }
   .empty-state h2 {
-    font-size: 33px;
+    font-size: calc(36px * var(--type-titles));
   }
   .empty-state p {
-    font-size: 11px;
+    font-size: calc(16px * var(--type-text));
   }
   .detail-image {
     height: 220px;
@@ -4091,30 +4144,30 @@ textarea::placeholder {
     padding: 26px;
   }
   .detail-content h2 {
-    font-size: 38px;
+    font-size: calc(41px * var(--type-titles));
   }
   .detail-content > p {
-    font-size: 12px;
+    font-size: calc(17px * var(--type-text));
   }
   .detail-content .button {
-    font-size: 10px;
+    font-size: calc(15px * var(--type-ui));
     gap: 10px;
     padding: 0 15px;
   }
   .detail-note {
-    font-size: 10px;
+    font-size: calc(15px * var(--type-labels));
     align-items: flex-start;
   }
   .contact-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 38px;
     padding-top: 45px;
   }
   .contact-information h2 {
-    font-size: 42px;
+    font-size: calc(45px * var(--type-titles));
   }
   .contact-info-row strong {
-    font-size: 15px;
+    font-size: calc(19px * var(--type-subtitles));
   }
   .contact-info-row {
     gap: 15px;
@@ -4122,41 +4175,41 @@ textarea::placeholder {
     padding-bottom: 20px;
   }
   .contact-information .button {
-    font-size: 11px;
+    font-size: calc(15px * var(--type-ui));
     min-height: 44px;
   }
   .contact-form {
     padding: 25px 22px;
   }
-  .contact-form > h2 {
-    font-size: 19px;
+  .contact-layout .contact-form > h2 {
+    font-size: calc(22px * var(--type-subtitles));
   }
   .contact-form > p {
-    font-size: 10px;
+    font-size: calc(15px * var(--type-labels));
   }
   .form-grid {
     gap: 17px 13px;
   }
   .form-grid label {
-    font-size: 10px;
+    font-size: calc(15px * var(--type-ui));
   }
   .form-grid input,
   .form-grid select,
   .form-grid textarea {
-    font-size: 11px;
+    font-size: calc(15px * var(--type-ui));
     padding: 11px 10px;
   }
   .form-grid input::placeholder {
-    font-size: 10px;
+    font-size: calc(15px * var(--type-ui));
   }
   .contact-form > .button {
-    font-size: 11px;
+    font-size: calc(15px * var(--type-ui));
   }
   .locations-section {
     padding: 45px 0 55px;
   }
   .locations-section h2 {
-    font-size: 43px;
+    font-size: calc(46px * var(--type-titles));
   }
   .locations-heading {
     display: block;
@@ -4204,11 +4257,11 @@ textarea::placeholder {
     margin: 0;
   }
   .login-visual-copy > span {
-    font-size: 7px;
+    font-size: calc(12px * var(--type-labels));
     letter-spacing: 1.5px;
   }
   .login-visual-copy h1 {
-    font-size: 43px;
+    font-size: calc(46px * var(--type-titles));
     line-height: 1;
     margin-top: 14px;
   }
@@ -4218,7 +4271,7 @@ textarea::placeholder {
   .login-visual-footer {
     left: 26px;
     bottom: 22px;
-    font-size: 6px;
+    font-size: calc(12px * var(--type-labels));
   }
   .login-form-side {
     padding: 24px 26px;
@@ -4232,22 +4285,22 @@ textarea::placeholder {
     margin-bottom: 20px;
   }
   .login-form-container h2 {
-    font-size: 27px;
+    font-size: calc(30px * var(--type-subtitles));
   }
   .login-form-container form {
     margin-top: 25px;
     gap: 19px;
   }
   .login-form-container > p {
-    font-size: 11px;
+    font-size: calc(16px * var(--type-text));
   }
   .login-form-container > .button {
-    font-size: 11px;
+    font-size: calc(15px * var(--type-ui));
     gap: 15px;
     padding: 0 17px;
   }
   .login-footer {
-    font-size: 8px;
+    font-size: calc(13px * var(--type-labels));
   }
   .admin-sidebar {
     transform: translateX(-100%);
@@ -4260,21 +4313,21 @@ textarea::placeholder {
     transform: translateX(0);
   }
   .sidebar-caption {
-    font-size: 8px;
+    font-size: 13px;
     margin-left: 12px;
   }
   .admin-sidebar nav > a {
-    font-size: 12px;
+    font-size: 15px;
     padding: 12px;
   }
   .admin-sidebar nav > a.active:before {
     left: -17px;
   }
   .sidebar-bottom > a {
-    font-size: 11px;
+    font-size: 15px;
   }
   .sidebar-demo p {
-    font-size: 11px;
+    font-size: 15px;
   }
   .admin-main {
     margin-left: 0;
@@ -4307,17 +4360,17 @@ textarea::placeholder {
     display: none;
   }
   .admin-topbar strong {
-    font-size: 10px;
+    font-size: 14px;
   }
   .admin-visit {
-    font-size: 8px;
+    font-size: 13px;
     gap: 5px;
     margin: 0;
   }
   .admin-avatar {
     width: 28px;
     height: 28px;
-    font-size: 10px;
+    font-size: 14px;
   }
   .admin-content {
     padding: 27px 20px 0;
@@ -4327,15 +4380,15 @@ textarea::placeholder {
     gap: 10px;
   }
   .admin-title p {
-    font-size: 6px;
+    font-size: 12px;
     letter-spacing: 1px;
     margin-bottom: 7px;
   }
   .admin-title h1 {
-    font-size: 23px;
+    font-size: 25px;
   }
   .local-badge {
-    font-size: 7px;
+    font-size: 12px;
     padding: 4px 6px;
     gap: 4px;
   }
@@ -4343,13 +4396,13 @@ textarea::placeholder {
     padding: 27px 23px 28px;
   }
   .dashboard-welcome h2 {
-    font-size: 39px;
+    font-size: 41px;
   }
   .dashboard-welcome > div > span {
-    font-size: 7px;
+    font-size: 12px;
   }
   .dashboard-welcome p {
-    font-size: 10px;
+    font-size: 14px;
     max-width: 230px;
   }
   .dashboard-welcome > img {
@@ -4368,17 +4421,17 @@ textarea::placeholder {
     padding: 13px 10px;
   }
   .stats-grid small {
-    font-size: 6px;
+    font-size: 12px;
     letter-spacing: 0.2px;
     min-height: 19px;
   }
   .stats-grid p {
-    font-size: 7px;
+    font-size: 12px;
     line-height: 1.6;
     margin-top: 3px;
   }
   .stats-grid strong {
-    font-size: 27px;
+    font-size: 30px;
     margin-top: 6px;
   }
   .dashboard-section-title {
@@ -4387,10 +4440,10 @@ textarea::placeholder {
     gap: 8px;
   }
   .dashboard-section-title h2 {
-    font-size: 14px;
+    font-size: 17px;
   }
   .dashboard-section-title > span {
-    font-size: 7px;
+    font-size: 12px;
   }
   .quick-grid {
     grid-template-columns: 1fr;
@@ -4400,16 +4453,16 @@ textarea::placeholder {
     padding: 22px;
   }
   .quick-card h3 {
-    font-size: 13px;
+    font-size: 16px;
     margin-top: 13px;
   }
   .quick-card p {
-    font-size: 11px;
+    font-size: 15px;
     max-width: 260px;
     margin-top: 8px;
   }
   .quick-card > span {
-    font-size: 11px;
+    font-size: 15px;
     margin-top: 16px;
   }
   .quick-card .quick-arrow {
@@ -4423,18 +4476,18 @@ textarea::placeholder {
     padding: 17px;
   }
   .prototype-info h3 {
-    font-size: 10px;
+    font-size: 14px;
     line-height: 1.6;
   }
   .prototype-info p {
-    font-size: 9px;
+    font-size: 13px;
   }
   .prototype-info > svg {
     width: 20px;
     height: 20px;
   }
   .admin-footer {
-    font-size: 7px;
+    font-size: 12px;
     padding: 20px 0;
     margin-top: 25px;
     gap: 12px;
@@ -4443,10 +4496,10 @@ textarea::placeholder {
     padding: 18px;
   }
   .panel-heading h2 {
-    font-size: 12px;
+    font-size: 15px;
   }
   .panel-heading p {
-    font-size: 9px;
+    font-size: 13px;
   }
   .admin-form {
     padding: 20px 18px;
@@ -4460,7 +4513,7 @@ textarea::placeholder {
     padding: 16px;
   }
   .mini-hero h2 {
-    font-size: 36px;
+    font-size: 37px;
   }
   .save-bar {
     padding: 15px;
@@ -4469,11 +4522,11 @@ textarea::placeholder {
     gap: 14px;
   }
   .save-bar > span {
-    font-size: 8px;
+    font-size: 13px;
   }
   .save-bar > .button {
     width: 100%;
-    font-size: 11px;
+    font-size: 15px;
     justify-content: center;
   }
   .image-upload {
@@ -4486,13 +4539,13 @@ textarea::placeholder {
     width: 95px;
   }
   .image-upload strong {
-    font-size: 10px;
+    font-size: 14px;
   }
   .image-upload p {
-    font-size: 7px;
+    font-size: 12px;
   }
   .image-upload .button {
-    font-size: 9px;
+    font-size: 13px;
     padding: 0 10px;
     min-height: 33px;
   }
@@ -4521,48 +4574,48 @@ textarea::placeholder {
     gap: 17px;
   }
   .catalog-admin-header .button {
-    font-size: 10px;
+    font-size: 14px;
   }
   .admin-catalog-toolbar {
     padding: 16px;
     gap: 13px;
   }
   .admin-catalog-toolbar .filter-tabs > button {
-    font-size: 8px;
+    font-size: 13px;
     padding: 7px 9px;
   }
   .admin-catalog-toolbar .search-field input {
-    font-size: 10px;
+    font-size: 14px;
   }
   .catalog-table th {
-    font-size: 7px;
+    font-size: 12px;
     padding: 12px 16px;
   }
   .catalog-table td {
     padding: 16px;
-    font-size: 9px;
+    font-size: 13px;
   }
   .catalog-table {
     min-width: 640px;
   }
   .table-product strong {
-    font-size: 11px;
-  }
-  .catalog-admin-header h2 {
     font-size: 15px;
   }
+  .catalog-admin-header h2 {
+    font-size: 18px;
+  }
   .catalog-admin-header p {
-    font-size: 10px;
+    font-size: 14px;
   }
   .table-footer {
-    font-size: 8px;
+    font-size: 13px;
     padding: 13px 16px;
   }
   .product-editor {
     padding: 28px 22px;
   }
   .product-editor > h2 {
-    font-size: 23px;
+    font-size: 25px;
   }
   .product-editor .image-upload {
     padding: 13px;
@@ -4576,7 +4629,7 @@ textarea::placeholder {
     gap: 9px;
   }
   .modal-actions .button {
-    font-size: 10px;
+    font-size: 14px;
     padding: 0 13px;
     gap: 8px;
   }
@@ -4584,19 +4637,19 @@ textarea::placeholder {
     padding: 35px 25px 25px;
   }
   .delete-confirm > h2 {
-    font-size: 21px;
+    font-size: 23px;
   }
   .delete-confirm > p {
-    font-size: 11px;
+    font-size: 15px;
   }
   .toast {
     bottom: 20px;
-    font-size: 11px;
+    font-size: calc(15px * var(--type-ui));
     padding: 13px 18px;
     width: max-content;
   }
   .not-found h1 {
-    font-size: 45px;
+    font-size: calc(48px * var(--type-titles));
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -4613,93 +4666,88 @@ textarea::placeholder {
 /* Llantra: commercial tire sales */
 .llantra-hero{background:#f5f5f0;overflow:hidden;border-bottom:1px solid var(--line)}
 .llantra-hero .breadcrumb{margin-bottom:22px;padding-top:24px}
-.llantra-hero-grid{display:grid;grid-template-columns:1fr 1.13fr;gap:55px;align-items:center;padding-bottom:38px}
+.llantra-hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.13fr);gap:55px;align-items:center;padding-bottom:38px}
 .llantra-hero-copy{padding:0 0 30px}
 .llantra-wordmark{width:205px;height:93px;position:relative;overflow:hidden;mix-blend-mode:multiply;margin-bottom:20px}
 .llantra-wordmark img{width:100%;height:auto;max-width:none;position:absolute;top:50%;transform:translateY(-46%)}
-.llantra-hero-copy .eyebrow{font-size:8px;letter-spacing:1.5px;margin-top:14px;margin-bottom:21px}
-.llantra-hero h1{font:700 clamp(52px,5vw,77px)/.98 var(--display);letter-spacing:-.5px;max-width:560px;text-wrap:balance}
-.llantra-intro{font-size:13px;line-height:1.9;color:#626a60;max-width:400px;margin-top:25px}
+.llantra-hero-copy .eyebrow{font-size: calc(13px * var(--type-labels));letter-spacing:1.5px;margin-top:14px;margin-bottom:21px}
+.llantra-hero h1{font: 700 calc(clamp(52px,5vw,77px) * var(--type-titles))/.98 var(--display);letter-spacing:-.5px;max-width:560px;text-wrap:balance}
+.llantra-intro{font-size: calc(17px * var(--type-text));line-height: 1.65;color: var(--soft);max-width:400px;margin-top:25px}
 .llantra-hero-actions{display:flex;align-items:center;gap:22px;margin-top:28px;flex-wrap:wrap}
-.llantra-phone{display:flex;gap:9px;align-items:center;font-size:11px;font-weight:600}
-.llantra-hero-foot{margin-top:29px;display:flex;align-items:center;gap:8px;color:#76806c;font-size:9px}
+.llantra-phone{display:flex;gap:9px;align-items:center;font-size: calc(15px * var(--type-ui));font-weight:600}
+.llantra-hero-foot{margin-top:29px;display:flex;align-items:center;gap:8px;color: var(--soft);font-size: calc(14px * var(--type-labels))}
 .llantra-hero-foot svg{stroke-width:1.5;color:#9d7b15}
 .tire-studio{height:650px;position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center}
-.tire-orbit{position:absolute;width:480px;height:480px;border-radius:50%;background:#e9e9df;border:1px solid #dde0d4;z-index:-2;top:65px;left:50%;transform:translateX(-50%)}
-.tire-orbit:before{content:'';position:absolute;inset:20px;border-radius:50%;border:1px dashed #c5cbba}
-.tire-orbit:after{content:'';position:absolute;inset:-18px;border-radius:50%;border:12px solid transparent;border-right-color:var(--yellow);transform:rotate(-25deg)}
-.studio-model{position:absolute;font:700 148px/1 var(--display);color:#dfe2d5;letter-spacing:-4px;top:65px;right:-15px;z-index:-1}
-.studio-topline{position:absolute;top:11px;left:15px;color:#8b947e;font-size:7px;letter-spacing:1.9px}
-.studio-product{width:100%;height:565px;object-fit:contain;filter:drop-shadow(8px 22px 14px #27301e24);transform:rotate(-8deg);margin-top:-29px;position:relative;z-index:0}
-.studio-price{position:absolute;right:0;bottom:122px;padding:19px 24px;background:#fff;border-left:3px solid var(--yellow);box-shadow:0 10px 35px #2c361a0c;z-index:2;min-width:190px}
-.studio-price>span{font-size:7px;color:#818c70;letter-spacing:1.5px;display:block}
-.studio-price>strong{display:block;font:600 44px/1.2 var(--display);margin-top:7px}
-.studio-price>small{font-size:8px;color:#76826b;margin-top:4px;display:block}
-.studio-bottom{position:absolute;left:12px;right:12px;bottom:75px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #d8ddce;padding-bottom:14px}
-.studio-bottom>span{font-size:6px;letter-spacing:1.2px;color:#818d73}
+.tire-orbit{position:absolute;width:480px;height:480px;border-radius:50%;background:#e9e9df;border:1px solid #dde0d4;z-index:-2;top:65px;left:50%;margin-left:-240px}
+.tire-orbit-ring{position:absolute;inset:0;border-radius:50%}
+.tire-orbit-ring:before{content:'';position:absolute;inset:20px;border-radius:50%;border:1px dashed #c5cbba}
+.tire-orbit-ring:after{content:'';position:absolute;inset:-18px;border-radius:50%;border:12px solid transparent;border-right-color:var(--yellow);transform:rotate(-25deg)}
+.studio-model{position:absolute;font: 700 148px/1 var(--display);color:#dfe2d5;letter-spacing:-4px;top:65px;right:-15px;z-index:-1}
+.studio-topline{position:absolute;top:11px;left:15px;color: var(--soft);font-size: calc(12px * var(--type-labels));letter-spacing:1.9px}
+
+.studio-price{position:absolute;right:-8px;bottom:104px;max-width:224px;padding:17px 22px;background:#fff;border-left:3px solid var(--yellow);box-shadow:0 10px 35px #2c361a0c;z-index:2;min-width:190px}
+.studio-price>span{font-size: calc(12px * var(--type-labels));color: var(--soft);letter-spacing:1.5px;display:block}
+.studio-price>strong{display:block;font: 600 calc(47px * var(--type-subtitles))/1.2 var(--display);margin-top:7px}
+.studio-price>small{font-size: calc(13px * var(--type-labels));color: var(--soft);margin-top:4px;display:block}
+.studio-bottom{position:absolute;left:12px;right:12px;bottom:22px;z-index:2;display:flex;align-items:center;justify-content:space-between}
+.studio-bottom>span{font-size: calc(12px * var(--type-labels));letter-spacing:1.2px;color: var(--soft)}
 .studio-bottom>button{width:30px;height:30px;background:#fff;border:1px solid var(--line);display:grid;place-items:center;color:#6c795e}
-.llantra-spec-strip{background:var(--ink);color:#fff;padding:27px 0}
-.llantra-spec-strip>.container{display:grid;grid-template-columns:repeat(5,1fr)}
-.llantra-spec-strip>.container>div{border-right:1px solid #ffffff25;padding-left:35px}
-.llantra-spec-strip>.container>div:first-child{padding-left:0}
-.llantra-spec-strip>.container>div:last-child{border-right:0}
-.llantra-spec-strip span{display:block;font-size:7px;letter-spacing:1.6px;color:#9fa990;margin-bottom:8px}
-.llantra-spec-strip strong{font:600 29px/1.1 var(--display);letter-spacing:.3px}
-.llantra-section-description{font-size:12px;line-height:1.9;color:var(--muted)}
-.llantra-product-layout{display:grid;grid-template-columns:1fr 1fr;gap:100px;margin-top:46px;align-items:start}
-.tire-product-title>span{font-size:8px;letter-spacing:1.4px;color:#9a7612;font-weight:600}
-.tire-product-title h3{font:600 55px/1 var(--display);margin-top:15px}
+
+.llantra-section-description{font-size: calc(17px * var(--type-text));line-height: 1.65;color:var(--muted)}
+.llantra-product-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:100px;margin-top:46px;align-items:start}
+.tire-product-title>span{font-size: calc(13px * var(--type-labels));letter-spacing:1.4px;color:#9a7612;font-weight:600}
+.tire-product-title h3{font: 600 calc(59px * var(--type-subtitles))/1 var(--display);margin-top:15px}
 .tire-product-title h3 em{font-style:normal;font-weight:500;color:#899377}
-.tire-product-title p{color:#727c65;font-size:12px;line-height:1.9;margin-top:20px;max-width:420px}
+.tire-product-title p{color: var(--soft);font-size: calc(17px * var(--type-text));line-height: 1.65;margin-top:20px;max-width:420px}
 .tire-spec-table{margin:26px 0 22px;border-top:1px solid var(--line)}
 .tire-spec-table>div{display:flex;align-items:center;justify-content:space-between;gap:20px;border-bottom:1px solid var(--line);padding:14px 0}
-.tire-spec-table dt{font-size:10px;color:#778168}
-.tire-spec-table dd{font-size:11px;font-weight:600;margin:0;text-align:right}
-.tire-spec-note{font-size:10px;line-height:1.9;color:#7d886d;margin-top:20px;max-width:370px}
+.tire-spec-table dt{font-size: calc(15px * var(--type-labels));color: var(--soft)}
+.tire-spec-table dd{font-size: calc(16px * var(--type-text));font-weight:600;margin:0;text-align:right}
+.tire-spec-note{font-size: calc(15px * var(--type-labels));line-height: 1.65;color: var(--soft);margin-top:20px;max-width:370px}
 .tire-quote{background:var(--paper);border:1px solid #e1e5d9;padding:33px}
-.quote-heading>span{font-size:8px;letter-spacing:1.5px;color:#817e62;font-weight:600}
-.quote-heading h3{font:600 37px/1 var(--display);margin-top:15px}
-.quote-heading>p{font-size:10px;color:#768269;margin-top:14px}
-.tire-price-tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:26px 0 23px}
+.quote-heading>span{font-size: calc(13px * var(--type-labels));letter-spacing:1.5px;color: var(--soft);font-weight:600}
+.quote-heading h3{font: 600 calc(40px * var(--type-subtitles))/1 var(--display);margin-top:15px}
+.quote-heading>p{font-size: calc(15px * var(--type-labels));color: var(--soft);margin-top:14px}
+.tire-price-tiers{display:grid;grid-template-columns:repeat(auto-fit,minmax(calc(90px*var(--type-subtitles)),1fr));gap:7px;margin:26px 0 23px}
 .tire-price-tiers>button{border:1px solid #d8decd;background:#fff;text-align:left;padding:14px 11px;position:relative;min-width:0}
 .tire-price-tiers>button.selected{background:#fff6d9;border-color:#dfad26}
-.tire-price-tiers>button>span{font-size:8px;color:#81896e;display:block}
-.tire-price-tiers>button>strong{display:block;font:600 27px/1.1 var(--display);margin:8px 0 4px;white-space:nowrap}
-.tire-price-tiers>button>small{font-size:7px;color:#7a866a}
+.tire-price-tiers>button>span{font-size: calc(14px * var(--type-ui));color: var(--soft);display:block}
+.tire-price-tiers>button>strong{display:block;font: 600 calc(30px * var(--type-subtitles))/1.1 var(--display);margin:8px 0 4px;white-space:nowrap}
+.tire-price-tiers>button>small{font-size: calc(13px * var(--type-ui));color: var(--soft)}
 .tire-price-tiers>button>svg{position:absolute;right:7px;bottom:10px;color:#aa7b03;width:13px}
-.quote-quantity{font-size:10px}
-.quote-quantity select{font-size:11px;margin-top:0}
+.quote-quantity{font-size: calc(15px * var(--type-ui))}
+.quote-quantity select{font-size: calc(15px * var(--type-ui));margin-top:0}
 .quote-total{margin:23px 0;display:flex;justify-content:space-between;align-items:center;gap:20px;padding-top:22px;border-top:1px solid #d8dfcc}
-.quote-total>span{font-size:9px;color:#718060}
-.quote-total strong{font:600 39px/1.1 var(--display);display:block;color:var(--ink);margin-top:7px}
-.quote-total>small{font-size:9px;line-height:1.8;text-align:right;color:#78876b}
-.tire-quote>.button{width:100%;font-size:11px;gap:13px;justify-content:space-between}
-.quote-note{font-size:9px;color:#7f8b71;line-height:1.9;margin-top:16px}
+.quote-total>span{font-size: calc(14px * var(--type-labels));color: var(--soft)}
+.quote-total strong{font: 600 calc(42px * var(--type-subtitles))/1.1 var(--display);display:block;color:var(--ink);margin-top:7px}
+.quote-total>small{font-size: calc(14px * var(--type-labels));line-height: 1.65;text-align:right;color: var(--soft)}
+.tire-quote>.button{width:100%;font-size: calc(15px * var(--type-ui));gap:13px;justify-content:space-between}
+.quote-note{font-size: calc(14px * var(--type-labels));color: var(--soft);line-height: 1.65;margin-top:16px}
 .other-tires{margin-top:55px;border-top:1px solid var(--line);padding-top:30px}
-.other-tires>h3{font-size:17px;margin-bottom:20px}
+.other-tires>h3{font-size: calc(21px * var(--type-subtitles));margin-bottom:20px}
 .other-tires>div{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
-.other-tires button{display:flex;gap:15px;padding:15px;align-items:center;text-align:left;border:1px solid var(--line);font-size:12px}
+.other-tires button{display:flex;gap:15px;padding:15px;align-items:center;text-align:left;border:1px solid var(--line);font-size: calc(16px * var(--type-ui))}
 .other-tires button[aria-pressed=true]{border-color:#b88c14}
 .other-tires img{height:85px;width:80px;object-fit:contain}
 .other-tires button>svg{margin-left:auto}
 .llantra-contact-band{background:var(--dark);padding:62px 0;color:white;position:relative;overflow:hidden}
 .llantra-contact-band:after{content:'';position:absolute;right:35%;bottom:-170px;width:250px;height:350px;border:35px solid #ffffff04;transform:rotate(30deg)}
 .llantra-contact-band>.container{display:flex;justify-content:space-between;align-items:center;gap:35px}
-.llantra-contact-band span{font-size:8px;letter-spacing:1.5px;color:var(--yellow)}
-.llantra-contact-band h2{font:600 46px/1 var(--display);margin-top:17px}
-.llantra-contact-number{display:flex;align-items:center;justify-content:center;font-size:12px;gap:10px;margin-top:21px;color:#b7c0aa}
+.llantra-contact-band .container>div>span{font-size: calc(13px * var(--type-text));letter-spacing:1.5px;color:var(--yellow)}
+.llantra-contact-band h2{font: 600 calc(49px * var(--type-titles))/1 var(--display);margin-top:17px}
+.llantra-contact-number{display:flex;align-items:center;justify-content:center;font-size: calc(16px * var(--type-ui));gap:10px;margin-top:21px;color:#b7c0aa}
 .tire-image-modal{padding:40px 22px 20px;background:#f6f7f1}
 .tire-image-modal>img{max-height:72vh;max-width:100%;margin:auto;object-fit:contain}
-.tire-image-modal>p{font-size:10px;text-align:center;color:#79856c;margin-top:20px}
+.tire-image-modal>p{font-size: calc(15px * var(--type-labels));text-align:center;color: var(--soft);margin-top:20px}
 .tire-catalog-image{background:#f1f3eb}
 .tire-catalog-image img{object-fit:contain;padding:14px}
-.login-help{font-size:10px;color:#7d8673;line-height:1.8;margin-top:22px;text-align:center}
+.login-help{font-size: calc(15px * var(--type-text));color: var(--soft);line-height: 1.65;margin-top:22px;text-align:center}
 .honeypot{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
-.form-error{background:#fff0ec;color:#963d32;padding:13px 15px;font-size:11px;margin-top:15px;line-height:1.8}
-@media(max-width:1200px){.llantra-hero-grid{gap:35px}.tire-studio{height:590px}.studio-product{height:510px}.tire-orbit{width:400px;height:400px}.studio-model{font-size:125px}.llantra-hero h1{font-size:66px}.llantra-product-layout{gap:65px}.tire-quote{padding:27px}.studio-price{right:-7px;bottom:115px;padding:16px 19px;min-width:165px}}
-@media(min-width:741px) and (max-width:1050px){.menu-toggle{display:flex;align-items:center;justify-content:center;order:3;padding:5px}.main-nav{display:none;position:absolute;left:0;right:0;top:100%;height:auto;background:#fff;padding:15px 24px 23px;border-top:1px solid var(--line);box-shadow:0 13px 20px #0001;margin:0}.main-nav.open{display:flex;flex-direction:column;gap:0;align-items:stretch}.main-nav>a,.nav-dropdown>summary{height:auto;min-height:43px;font-size:13px}.main-nav>a:after,.nav-dropdown>summary:after{bottom:5px;height:2px}.nav-panel{position:static;box-shadow:none;width:100%;border-top:0;background:var(--paper)}.nav-actions{margin-left:auto}}
-@media(max-width:960px){.llantra-hero-grid{gap:24px;grid-template-columns:1fr 1fr}.llantra-hero h1{font-size:56px}.llantra-intro{font-size:11px}.llantra-wordmark{width:170px;height:80px}.tire-studio{height:540px}.studio-product{height:435px;margin-top:-35px}.tire-orbit{width:330px;height:330px;top:80px}.studio-model{font-size:105px;top:80px;right:0}.studio-topline{font-size:5px;left:3px}.studio-price{bottom:110px;right:-4px;padding:14px;min-width:145px}.studio-price strong{font-size:36px}.studio-price small{font-size:7px}.studio-price>span{font-size:6px}.llantra-hero-actions{gap:17px}.llantra-hero-actions .button{font-size:10px;padding:0 15px;min-height:43px;gap:12px}.llantra-hero-foot{font-size:7px}.llantra-phone{font-size:10px}.llantra-spec-strip>.container>div{padding-left:23px}.llantra-spec-strip strong{font-size:26px}.llantra-spec-strip span{font-size:6px;letter-spacing:1px}.llantra-product-layout{gap:35px}.tire-quote{padding:23px}.tire-price-tiers>button{padding:12px 7px}.tire-price-tiers>button strong{font-size:24px}.llantra-section-description{font-size:10px}.llantra-contact-band h2{font-size:39px}.tire-product-title h3{font-size:45px}.tire-spec-table dd{font-size:10px}}
-@media(max-width:740px){.llantra-hero .breadcrumb{padding-top:19px;margin-bottom:17px}.llantra-hero-grid{grid-template-columns:1fr;gap:8px;padding-bottom:25px}.llantra-hero-copy{padding-bottom:0}.llantra-wordmark{width:152px;height:72px;margin-bottom:9px}.llantra-hero-copy .eyebrow{font-size:7px;margin-top:8px;margin-bottom:18px}.llantra-hero h1{font-size:52px;line-height:1;max-width:100%;text-wrap:balance}.llantra-intro{font-size:11px;line-height:1.9;margin-top:19px;max-width:100%}.llantra-hero-actions{margin-top:23px;gap:17px}.llantra-hero-actions .button{font-size:10px;min-height:43px}.llantra-phone{font-size:10px}.llantra-hero-foot{display:none}.tire-studio{height:470px;margin-top:15px}.tire-orbit{width:315px;height:315px;top:35px}.studio-model{font-size:100px;top:44px}.studio-product{height:405px;max-width:100%;margin-top:-35px}.studio-price{bottom:99px;right:0;min-width:140px;padding:13px 16px}.studio-price strong{font-size:34px}.studio-topline{top:0;font-size:6px;left:0}.studio-bottom{bottom:59px;left:0;right:0;padding-bottom:10px}.studio-bottom>span{font-size:5px;letter-spacing:1px}.llantra-spec-strip{padding:23px 0}.llantra-spec-strip>.container{grid-template-columns:repeat(3,1fr);row-gap:23px}.llantra-spec-strip>.container>div{padding-left:15px}.llantra-spec-strip>.container>div:nth-child(3){border-right:0}.llantra-spec-strip>.container>div:nth-child(4){padding-left:0}.llantra-spec-strip strong{font-size:26px}.llantra-spec-strip span{font-size:6px;margin-bottom:7px;letter-spacing:.8px}.llantra-catalog .section-heading{margin-bottom:25px}.llantra-catalog .section-heading h2{font-size:39px}.llantra-section-description{margin-top:20px;font-size:11px}.llantra-product-layout{grid-template-columns:1fr;gap:35px;margin-top:30px}.tire-product-title h3{font-size:46px}.tire-product-title p{font-size:11px;margin-top:17px}.tire-spec-table>div{padding:13px 0}.tire-spec-table dd{font-size:11px}.tire-spec-note{font-size:10px}.tire-quote{padding:25px 22px}.quote-heading h3{font-size:37px}.tire-price-tiers>button{padding:13px 10px}.tire-price-tiers>button>strong{font-size:26px}.quote-total strong{font-size:37px}.tire-quote>.button{font-size:10px}.quote-note{font-size:9px}.llantra-contact-band{padding:40px 0}.llantra-contact-band>.container{display:block}.llantra-contact-band h2{font-size:40px}.llantra-contact-band .button{margin-top:25px;font-size:10px;min-height:44px;justify-content:space-between;width:100%}.llantra-contact-number{justify-content:flex-start;font-size:11px;margin-top:22px}.other-tires>div{grid-template-columns:1fr}.other-tires>h3{font-size:15px}.llantra-hero .breadcrumb{font-size:9px}.tire-image-modal{padding:40px 15px 20px}}
+.form-error{background:#fff0ec;color:#963d32;padding:13px 15px;font-size: calc(16px * var(--type-text));margin-top:15px;line-height: 1.65}
+@media(max-width:1200px){.llantra-hero-grid{gap:35px}.tire-studio{height:590px}.tire-orbit{width:400px;height:400px;margin-left:-200px}.studio-model{font-size: 125px}.llantra-hero h1{font-size: calc(62px * var(--type-titles))}.llantra-product-layout{gap:65px}.tire-quote{padding:27px}.studio-price{right:-7px;bottom:115px;padding:16px 19px;min-width:165px}}
+@media(min-width:741px) and (max-width:1180px){.menu-toggle{display:flex;align-items:center;justify-content:center;order:3;padding:5px}.main-nav{display:none;position:absolute;left:0;right:0;top:100%;height:auto;background:#fff;padding:15px 24px 23px;border-top:1px solid var(--line);box-shadow:0 13px 20px #0001;margin:0}.main-nav.open{display:flex;flex-direction:column;gap:0;align-items:stretch}.main-nav>a,.nav-dropdown>summary{height:auto;min-height:43px;font-size: calc(17px * min(var(--type-ui), var(--nav-cap)))}.main-nav>a:after,.nav-dropdown>summary:after{bottom:5px;height:2px}.nav-panel{position:static;box-shadow:none;width:100%;border-top:0;background:var(--paper)}.nav-actions{margin-left:auto}}
+@media(max-width:960px){.llantra-hero-grid{gap:24px;grid-template-columns:1fr 1fr}.llantra-hero h1{font-size: calc(52px * var(--type-titles))}.llantra-intro{font-size: calc(16px * var(--type-text))}.llantra-wordmark{width:170px;height:80px}.tire-studio{height:540px}.tire-orbit{width:330px;height:330px;top:80px;margin-left:-165px}.studio-model{font-size: 105px;top:80px;right:0}.studio-topline{font-size: calc(12px * var(--type-labels));left:3px}.studio-price{bottom:110px;right:-4px;padding:14px;min-width:145px}.studio-price strong{font-size: calc(39px * var(--type-subtitles))}.studio-price small{font-size: calc(12px * var(--type-labels))}.studio-price>span{font-size: calc(12px * var(--type-labels))}.llantra-hero-actions{gap:17px}.llantra-hero-actions .button{font-size: calc(15px * var(--type-ui));padding:0 15px;min-height:43px;gap:12px}.llantra-hero-foot{font-size: calc(12px * var(--type-labels))}.llantra-phone{font-size: calc(15px * var(--type-ui))}.llantra-product-layout{gap:35px}.tire-quote{padding:23px}.tire-price-tiers>button{padding:12px 7px}.tire-price-tiers>button strong{font-size: calc(27px * var(--type-subtitles))}.llantra-section-description{font-size: calc(15px * var(--type-text))}.llantra-contact-band h2{font-size: calc(42px * var(--type-titles))}.tire-product-title h3{font-size: calc(48px * var(--type-subtitles))}.tire-spec-table dd{font-size: calc(15px * var(--type-text))}}
+@media(max-width:740px){.llantra-hero .breadcrumb{padding-top:19px;margin-bottom:17px}.llantra-hero-grid{grid-template-columns:minmax(0,1fr);gap:8px;padding-bottom:25px}.llantra-hero-copy{padding-bottom:0}.llantra-wordmark{width:152px;height:72px;margin-bottom:9px}.llantra-hero-copy .eyebrow{font-size: calc(12px * var(--type-labels));margin-top:8px;margin-bottom:18px}.llantra-hero h1{font-size: calc(50px * var(--type-titles));line-height:1;max-width:100%;text-wrap:balance}.llantra-intro{font-size: calc(16px * var(--type-text));line-height: 1.65;margin-top:19px;max-width:100%}.llantra-hero-actions{margin-top:23px;gap:17px}.llantra-hero-actions .button{font-size: calc(15px * var(--type-ui));min-height:43px}.llantra-phone{font-size: calc(15px * var(--type-ui))}.llantra-hero-foot{display:none}.tire-studio{height:470px;margin-top:15px}.tire-orbit{width:315px;height:315px;top:35px;margin-left:-157px}.studio-model{font-size: 100px;top:44px}.studio-price{bottom:99px;right:0;min-width:140px;padding:13px 16px}.studio-price strong{font-size: calc(36px * var(--type-subtitles))}.studio-topline{top:0;font-size: calc(12px * var(--type-labels));left:0}.studio-bottom{bottom:6px;left:0;right:0}.studio-bottom>span{font-size: calc(12px * var(--type-labels));letter-spacing:1px}.llantra-catalog .section-heading{margin-bottom:25px}.llantra-catalog .section-heading h2{font-size: calc(42px * var(--type-titles))}.llantra-section-description{margin-top:20px;font-size: calc(16px * var(--type-text))}.llantra-product-layout{grid-template-columns:minmax(0,1fr);gap:35px;margin-top:30px}.tire-product-title h3{font-size: calc(49px * var(--type-subtitles))}.tire-product-title p{font-size: calc(16px * var(--type-text));margin-top:17px}.tire-spec-table>div{padding:13px 0}.tire-spec-table dd{font-size: calc(16px * var(--type-text))}.tire-spec-note{font-size: calc(15px * var(--type-labels))}.tire-quote{padding:25px 22px}.quote-heading h3{font-size: calc(40px * var(--type-subtitles))}.tire-price-tiers>button{padding:13px 10px}.tire-price-tiers>button>strong{font-size: calc(29px * var(--type-subtitles))}.quote-total strong{font-size: calc(40px * var(--type-subtitles))}.tire-quote>.button{font-size: calc(15px * var(--type-ui))}.quote-note{font-size: calc(14px * var(--type-labels))}.llantra-contact-band{padding:40px 0}.llantra-contact-band>.container{display:block}.llantra-contact-band h2{font-size: calc(43px * var(--type-titles))}.llantra-contact-band .button{margin-top:25px;font-size: calc(15px * var(--type-ui));min-height:44px;justify-content:space-between;width:100%}.llantra-contact-number{justify-content:flex-start;font-size: calc(15px * var(--type-ui));margin-top:22px}.other-tires>div{grid-template-columns:1fr}.other-tires>h3{font-size: calc(19px * var(--type-subtitles))}.llantra-hero .breadcrumb{font-size: calc(14px * var(--type-labels))}.tire-image-modal{padding:40px 15px 20px}}
 
 .studio-product-frame {
   width: 100%;
@@ -4709,11 +4757,55 @@ textarea::placeholder {
   position: relative;
   z-index: 0;
 }
-.studio-product-frame .studio-product {
-  display: block;
+.tire-tilt,
+.tire-body {
   height: 100%;
-  margin-top: 0;
-  position: static;
+}
+.studio-product-frame {
+  perspective: 1200px;
+}
+.tire-body {
+  position: relative;
+  aspect-ratio: 1;
+  max-width: 100%;
+  margin: 0 auto;
+}
+.tire-body > img,
+.tire-body > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.tire-body > canvas {
+  opacity: 0;
+}
+.tire-body.is-rolling > canvas {
+  opacity: 1;
+}
+.tire-body.is-rolling > img {
+  opacity: 0;
+}
+.tire-shadow {
+  position: absolute;
+  left: 50%;
+  bottom: -22px;
+  width: 320px;
+  height: 46px;
+  margin-left: -150px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #1a201570, #1a20152e 55%, transparent);
+}
+.tire-road {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 74px;
+  height: 5px;
+  z-index: -1;
+  background: repeating-linear-gradient(90deg, #cfd4c2 0 104px, transparent 104px 184px);
+  mask-image: linear-gradient(90deg, transparent, #000 14% 86%, transparent);
 }
 @media (max-width: 1200px) {
   .studio-product-frame { height: 510px; }
@@ -4723,4 +4815,56 @@ textarea::placeholder {
 }
 @media (max-width: 740px) {
   .studio-product-frame { height: 405px; }
+}
+
+/* Catálogo de maquinaria: renta y venta con fotografías de estudio. */
+.catalog-mode-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+}
+.catalog-mode-tabs > button.selected {
+  color: var(--ink);
+  background: var(--yellow);
+  border-color: var(--yellow);
+}
+.catalog-mode-toolbar > .text-link { font-size: calc(15px * var(--type-ui)); }
+.machinery-product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.machinery-product-grid .product-image { height: clamp(260px, 28vw, 360px); }
+.machinery-catalog-image { background: #fff; }
+.machinery-catalog-image img { object-fit: contain; padding: 35px 18px 10px; }
+.product-image > .machinery-mode-label {
+  background: var(--yellow);
+  color: var(--ink);
+  font-size: calc(13px * var(--type-labels));
+  letter-spacing: 1px;
+}
+.machinery-type { display: block; font-size: calc(15px * var(--type-labels)); color: var(--muted); margin-bottom: 8px; }
+.machinery-detail-image { object-fit: contain; padding: 22px; background: white; }
+.machinery-specifications { margin-top: 26px; }
+.machinery-specifications h3 { font: 600 calc(28px * var(--type-subtitles))/1.2 var(--display); margin: 0 0 18px; }
+.machinery-specifications dl { margin: 0 0 22px; border-top: 1px solid var(--line); }
+.machinery-specifications dl > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 18px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: calc(16px * var(--type-text));
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.machinery-specifications dt { color: var(--muted); }
+.machinery-specifications dd { margin: 0; text-align: right; font-weight: 600; }
+.machinery-specifications > .text-link { font-size: calc(15px * var(--type-ui)); }
+@media (max-width: 740px) {
+  .catalog-mode-toolbar { gap: 17px; margin-bottom: 18px; }
+  .catalog-mode-tabs { width: 100%; }
+  .catalog-mode-tabs > button { flex: 1; white-space: normal; }
+  .machinery-product-grid { grid-template-columns: minmax(0, 1fr); }
+  .machinery-specifications dl > div { gap: 12px; font-size: calc(16px * var(--type-text)); }
 }
