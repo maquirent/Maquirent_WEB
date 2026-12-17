@@ -1,7 +1,7 @@
 "use client";
 import { useState, type ChangeEvent, type ReactNode } from "react";
 import { motion } from "framer-motion";
-import { CircleHelp, FileImage, Save, Undo2, Upload } from "lucide-react";
+import { CircleHelp, Eye, FileImage, Save, Undo2, Upload } from "lucide-react";
 import { ease, reveal as pageReveal } from "./animation";
 import { useSite } from "./site-provider";
 
@@ -142,7 +142,7 @@ export function Panel({
 }
 
 /** Barra fija para guardar. `pending` es el número de cambios sin publicar. */
-export function SaveBar({ pending, onDiscard, children }: { pending?: number; onDiscard?: () => void; children?: ReactNode }) {
+export function SaveBar({ pending, onDiscard, onPreview, children }: { pending?: number; onDiscard?: () => void; onPreview?: () => void; children?: ReactNode }) {
   const { saving } = useSite();
   const clean = pending === 0;
   return (
@@ -152,6 +152,12 @@ export function SaveBar({ pending, onDiscard, children }: { pending?: number; on
         {children ?? (clean ? "No hay cambios pendientes." : pending === 1 ? "1 cambio sin guardar." : `${pending} cambios sin guardar.`)}
       </span>
       <div className="save-bar-actions">
+        {onPreview && (
+          <button className="button button-outline-dark save-bar-preview" type="button" onClick={onPreview}>
+            <Eye size={18} />
+            Vista previa
+          </button>
+        )}
         {onDiscard && !clean && (
           <button className="button button-outline-dark" type="button" onClick={onDiscard} disabled={saving}>
             <Undo2 size={17} />

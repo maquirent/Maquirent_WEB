@@ -1,11 +1,11 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown, RotateCcw } from "lucide-react";
 import { contentFields, contentPages, readField, writeField, type ContentField } from "@/lib/page-content";
 import { ease } from "./animation";
 import { enter, ImageUpload, SaveBar } from "./dashboard-ui";
-import { LivePreview } from "./live-preview";
+import { LivePreview, PreviewSheet } from "./live-preview";
 import { useSite } from "./site-provider";
 import styles from "./editor.module.css";
 
@@ -46,6 +46,8 @@ export function PagesEditor() {
   const [open, setOpen] = useState<string | null>(contentPages[0].sections[0].id);
   const [changes, setChanges] = useState<Record<string, string>>({});
   const [focus, setFocus] = useState<{ section: string; at: number }>();
+  const [previewing, setPreviewing] = useState(false);
+  const closePreview = useCallback(() => setPreviewing(false), []);
   const page = contentPages.find((item) => item.id === pageId)!;
 
   // Un campo obligatorio vacío vuelve a su texto original.
@@ -85,7 +87,7 @@ export function PagesEditor() {
         {contentPages.map((item) => {
           const count = pending.filter((field) => item.sections.some((section) => section.fields.includes(field))).length;
           return (
-            <button key={item.id} type="button" role="tab" aria-selected={item.id === pageId} onClick={() => select(item.id)}>
+            <button key={item.id} type="button" role="tab" aria-selected={item.id === pageId} onClick={(event) => { select(item.id); event.currentTarget.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" }); }}>
               {item.id === pageId && <motion.i layoutId="page-tab" aria-hidden="true" transition={{ duration: 0.4, ease }} />}
               {item.name}
               {count > 0 && <b aria-label={`${count} cambios sin guardar`}>{count}</b>}
@@ -129,9 +131,11 @@ export function PagesEditor() {
             );
           })}
         </motion.div>
-        <LivePreview path={page.path} data={draft} focus={focus} />
+        <PreviewSheet open={previewing} onClose={closePreview}>
+          <LivePreview path={page.path} data={draft} focus={focus} />
+        </PreviewSheet>
       </div>
-      <SaveBar pending={pending.length} onDiscard={() => setChanges({})} />
+      <SaveBar pending={pending.length} onDiscard={() => setChanges({})} onPreview={() => setPreviewing(true)} />
     </form>
   );
 }

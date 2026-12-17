@@ -25,6 +25,7 @@ import {
   Search,
   ShieldCheck,
   Trash2,
+  X,
 } from "lucide-react";
 import type { Category, Product } from "@/lib/data";
 import { useSite } from "./site-provider";
@@ -68,9 +69,7 @@ function Overview() {
             seguir construyendo.
           </h2>
           <p>
-            Administra la información y el catálogo de Maquirent
-            <br />
-            desde un mismo lugar.
+            Administra la información y el catálogo de Maquirent desde un mismo lugar.
           </p>
           <Link href="/" target="_blank" className="button button-yellow">
             Ver sitio web <ArrowUpRight size={17} />
@@ -444,7 +443,7 @@ function CatalogEditor() {
       </motion.div>
       <motion.div className="admin-panel catalog-table-panel" {...reveal(0.12, 18)}>
         <div className="admin-catalog-toolbar">
-          <div className="filter-tabs">
+          <div className="filter-tabs h-scroll">
             {[{ id: "todos", name: "Todos" }, ...data.categories].map((c) => (
               <button
                 key={c.id}
@@ -875,10 +874,21 @@ export function Dashboard({ section = "home" }: { section?: Section }) {
   const { data, ready } = useSite();
   const [menu, setMenu] = useState(false);
   const current = navItems.find((i) => i.id === section)!;
+  useEffect(() => {
+    if (!menu) return;
+    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") setMenu(false); };
+    document.documentElement.classList.add("is-locked");
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.documentElement.classList.remove("is-locked");
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [menu]);
   return (
     <MotionConfig reducedMotion="user">
     <div className={`dashboard ${menu ? "sidebar-open" : ""}`}>
       <motion.aside className="admin-sidebar" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.45 }}>
+        <button type="button" className="sidebar-close" aria-label="Cerrar menú del panel" onClick={() => setMenu(false)}><X size={22} /></button>
         <Link className="admin-logo" href="/dashboard">
           <img
             src={data.contact.logo}

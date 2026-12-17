@@ -65,6 +65,7 @@ export function Header({ active }: { active: string }) {
   const [openDropdown, setOpenDropdown] = useState<"productos" | "servicios" | null>(null);
   const headerRef = useRef<HTMLElement>(null);
   const navRef = useRef<HTMLElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!openDropdown) return;
@@ -90,6 +91,26 @@ export function Header({ active }: { active: string }) {
       document.removeEventListener("keydown", closeOnEscape);
     };
   }, [openDropdown]);
+
+  useEffect(() => {
+    if (!open) return;
+    // El panel ocupa desde el borde inferior del encabezado hasta el final de la pantalla.
+    const measure = () => headerRef.current?.style.setProperty("--menu-top", `${headerRef.current.getBoundingClientRect().bottom}px`);
+    const close = () => { setOpen(false); setOpenDropdown(null); };
+    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") { close(); toggleRef.current?.focus(); } };
+    const desktop = window.matchMedia("(min-width: 1181px)");
+    measure();
+    document.documentElement.classList.add("is-locked");
+    window.addEventListener("resize", measure);
+    document.addEventListener("keydown", onKey);
+    desktop.addEventListener("change", close);
+    return () => {
+      document.documentElement.classList.remove("is-locked");
+      window.removeEventListener("resize", measure);
+      document.removeEventListener("keydown", onKey);
+      desktop.removeEventListener("change", close);
+    };
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -127,6 +148,7 @@ export function Header({ active }: { active: string }) {
           </div>
         </div>
       </div>
+      {open && <div className="nav-backdrop" aria-hidden="true" />}
       <header ref={headerRef} className={`site-header ${scrolled ? "is-scrolled" : ""}`}>
         <div className="container nav-inner">
           <Link href="/" aria-label="Maquirent, inicio" className="logo-link">
@@ -138,6 +160,7 @@ export function Header({ active }: { active: string }) {
             />
           </Link>
           <button
+            ref={toggleRef}
             className="menu-toggle"
             aria-expanded={open}
             aria-controls="navigation"
@@ -227,6 +250,22 @@ export function Header({ active }: { active: string }) {
             >
               Contacto
             </Link>
+            <div className="nav-extra">
+              <Link className="button button-yellow" href="/contacto">
+                {text("header.button")} <ArrowUpRight size={20} />
+              </Link>
+              <div>
+                <a className="button button-outline-dark" href={`tel:${data.contact.phone.replace(/[^+\d]/g, "")}`}>
+                  <Phone size={19} /> Llamar
+                </a>
+                <a className="button button-outline-dark" href={whatsappLink(data.contact.whatsapp)} target="_blank" rel="noreferrer">
+                  <MessageCircle size={20} /> WhatsApp
+                </a>
+              </div>
+              <Link className="nav-extra-account" href="/login">
+                <UserRound size={19} /> Acceso de la empresa
+              </Link>
+            </div>
           </nav>
           <div className="nav-actions">
             <Link
@@ -497,7 +536,7 @@ function Services({ full = false }: { full?: boolean }) {
             )}
           </motion.div>
         </div>
-        <div className="service-grid">
+        <div className={`service-grid ${full ? "" : "h-scroll service-swipe"}`}>
           {siteServices(data).map((s, index) => (
             <article className="service-card" id={s.id} key={s.id} data-section={`services.${s.id}`}>
               <ImageReveal className="service-image" src={s.image} alt={s.title} delay={index * 0.12}>
@@ -686,6 +725,13 @@ function Catalog({ category, mode }: { category?: string; mode?: MachineryMode }
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState(category || "todos");
   const [modeFilter, setModeFilter] = useState<"todos" | MachineryMode>(mode || "todos");
+  const section = useRef<HTMLElement>(null);
+  // Los filtros quedan fijos en celular: al usarlos a media lista, volver al primer resultado.
+  const showResults = () => window.requestAnimationFrame(() => {
+    const top = section.current?.getBoundingClientRect().top ?? 0;
+    const header = document.querySelector(".site-header")?.clientHeight ?? 0;
+    if (top < 0) window.scrollTo({ top: top + window.scrollY - header, behavior: "smooth" });
+  });
   const items = data.products.filter(
     (p) =>
       p.active &&
@@ -700,22 +746,23 @@ function Catalog({ category, mode }: { category?: string; mode?: MachineryMode }
   return (
     <>
       <PageHeading page={modeFilter === "todos" ? "productos" : modeFilter} />
-      <section className="container section catalog-section" data-section="productos.help">
+      <section ref={section} className="container section catalog-section" data-section="productos.help">
         <div className="catalog-mode-toolbar">
           <div className="filter-tabs catalog-mode-tabs" aria-label="Modalidad del equipo">
             {([
-              ["todos", "Todo el catálogo"], ["renta", "Maquinaria en renta"], ["venta", "Maquinaria en venta"],
-            ] as const).map(([value, label]) => (
+              ["todos", "Todo el catálogo", "Todo"], ["renta", "Maquinaria en renta", "En renta"], ["venta", "Maquinaria en venta", "En venta"],
+            ] as const).map(([value, label, short]) => (
               <button type="button" key={value} className={modeFilter === value ? "selected" : ""} aria-pressed={modeFilter === value} onClick={() => {
                 setModeFilter(value);
                 setFilter(value === "todos" ? "todos" : "maquinaria-pesada");
-              }}>{label}</button>
+                showResults();
+              }}><span className="label-wide">{label}</span><span className="label-short">{short}</span></button>
             ))}
           </div>
           {modeFilter === "venta" && <a className="text-link" href="/catalogos/catalogo-retroexcavadoras.pdf" target="_blank" rel="noreferrer"><FileText size={17} /> Ver catálogo PDF <ArrowUpRight size={15} /></a>}
         </div>
         <motion.div className="catalog-toolbar" {...reveal()}>
-          <div className="filter-tabs" aria-label="Filtrar productos">
+          <div className="filter-tabs h-scroll" aria-label="Filtrar productos">
             {[
               { id: "todos", name: "Todos los productos" },
               ...data.categories,
@@ -724,9 +771,10 @@ function Catalog({ category, mode }: { category?: string; mode?: MachineryMode }
                 key={c.id}
                 className={filter === c.id ? "selected" : ""}
                 aria-pressed={filter === c.id}
-                onClick={() => {
+                onClick={(event) => {
                   setFilter(c.id);
                   if (c.id !== "maquinaria-pesada") setModeFilter("todos");
+                  event.currentTarget.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
                 }}
               >
                 {c.name}
@@ -736,6 +784,8 @@ function Catalog({ category, mode }: { category?: string; mode?: MachineryMode }
           <label className="search-field">
             <Search size={18} />
             <input
+              type="search"
+              enterKeyHint="search"
               aria-label="Buscar equipo"
               placeholder="Buscar equipo…"
               value={search}
@@ -773,7 +823,7 @@ function Catalog({ category, mode }: { category?: string; mode?: MachineryMode }
                 {p.machinery && <span className="machinery-type">{p.machinery.type}{p.machinery.year ? ` · ${p.machinery.year}` : ""}</span>}
                 <h2>{p.name}</h2>
                 <p>{p.description}</p>
-                <button className="text-link" onClick={() => setSelected(p)}>
+                <button className="text-link product-open" onClick={() => setSelected(p)}>
                   Ver equipo <ArrowUpRight size={20} />
                 </button>
               </div>
@@ -847,7 +897,7 @@ function Catalog({ category, mode }: { category?: string; mode?: MachineryMode }
               {text("productos.detail.note")}
             </div>
             <Link
-              className="button button-yellow"
+              className="button button-yellow detail-action"
               href={whatsappLink(
                 selected.tire ? data.llantra.whatsapp : data.contact.whatsapp,
                 `Hola, me interesa cotizar ${selected.machinery ? `la ${selected.machinery.mode} de ` : ""}${selected.name}.`,

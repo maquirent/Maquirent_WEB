@@ -1,6 +1,6 @@
 "use client";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { ExternalLink, Monitor, Smartphone } from "lucide-react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { ExternalLink, Monitor, Smartphone, X } from "lucide-react";
 import type { SiteData } from "@/lib/data";
 import { PREVIEW_DATA, PREVIEW_READY, type PreviewMessage } from "./site-provider";
 import styles from "./editor.module.css";
@@ -9,6 +9,26 @@ const devices = {
   desktop: { width: 1366, height: 1060, label: "Computadora", icon: Monitor },
   mobile: { width: 390, height: 780, label: "Celular", icon: Smartphone },
 } as const;
+
+/** Columna fija en computadora; en pantallas pequeñas se abre a pantalla completa. */
+export function PreviewSheet({ open, onClose, children }: { open: boolean; onClose: () => void; children: ReactNode }) {
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") onClose(); };
+    document.documentElement.classList.add("is-locked");
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.documentElement.classList.remove("is-locked");
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open, onClose]);
+  return (
+    <div className={`${styles.sheet} ${open ? styles.sheetOpen : ""}`}>
+      <button type="button" className={styles.sheetClose} onClick={onClose}><X size={20} /> Cerrar y seguir editando</button>
+      {children}
+    </div>
+  );
+}
 
 /** Muestra la página real con el borrador actual. Nada se publica hasta guardar. */
 export function LivePreview({ path, data, focus }: { path: string; data: SiteData; focus?: { section: string; at: number } }) {
@@ -38,6 +58,7 @@ export function LivePreview({ path, data, focus }: { path: string; data: SiteDat
   }, [data, send]);
 
   useEffect(() => { if (focus) send(focus.section); }, [focus, send]);
+  useEffect(() => { if (window.matchMedia("(max-width: 740px)").matches) setDevice("mobile"); }, []);
 
   useEffect(() => {
     if (!stage.current) return;

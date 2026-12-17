@@ -1,11 +1,11 @@
 "use client";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { motion } from "framer-motion";
 import { ALargeSmall, RotateCcw, SlidersHorizontal } from "lucide-react";
 import { defaultTypography, typeCategories, typeScale, typographyLimits, typographyPresets, type TypeCategory, type Typography } from "@/lib/typography";
 import { ease } from "./animation";
 import { Panel, SaveBar } from "./dashboard-ui";
-import { LivePreview } from "./live-preview";
+import { LivePreview, PreviewSheet } from "./live-preview";
 import { useSite } from "./site-provider";
 import styles from "./editor.module.css";
 
@@ -40,6 +40,8 @@ export function TypographyEditor() {
   const saved = data.typography ?? defaultTypography;
   const [draft, setDraft] = useState<Typography | null>(null);
   const [path, setPath] = useState("/");
+  const [previewing, setPreviewing] = useState(false);
+  const closePreview = useCallback(() => setPreviewing(false), []);
   const current = draft ?? saved;
   const set = (key: keyof Typography, value: number) => setDraft({ ...current, [key]: value });
   const pending = (Object.keys(current) as (keyof Typography)[]).filter((key) => current[key] !== saved[key]).length;
@@ -93,16 +95,16 @@ export function TypographyEditor() {
             </button>
           )}
         </div>
-        <div className={styles.previewColumn}>
-          <div className="filter-tabs" role="group" aria-label="Página de la vista previa">
+        <PreviewSheet open={previewing} onClose={closePreview}>
+          <div className="filter-tabs h-scroll" role="group" aria-label="Página de la vista previa">
             {pages.map((page) => (
               <button key={page.path} type="button" className={path === page.path ? "selected" : ""} aria-pressed={path === page.path} onClick={() => setPath(page.path)}>{page.name}</button>
             ))}
           </div>
           <LivePreview path={path} data={{ ...data, typography: current }} />
-        </div>
+        </PreviewSheet>
       </div>
-      <SaveBar pending={pending} onDiscard={() => setDraft(null)} />
+      <SaveBar pending={pending} onDiscard={() => setDraft(null)} onPreview={() => setPreviewing(true)} />
     </form>
   );
 }
